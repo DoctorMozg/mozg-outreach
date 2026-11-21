@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -48,6 +49,7 @@ class RunEnvironment:
     applications: ApplyDesk | None = None
     sites: SiteReader | None = None
     profiles: ProfileFinder | None = None
+    today: Callable[[], date] = date.today
 
 
 class RunManager:
@@ -186,7 +188,7 @@ class RunManager:
             steps=PipelineSteps(self._env.runner, self._env.prompts, workspace, on_event),
             db=self._env.db,
             log=self.log,
-            today=date.today(),
+            today=self._env.today(),
             workspace=workspace,
             adapters=self._env.adapters,
             applications=self._env.applications,

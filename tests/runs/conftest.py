@@ -102,6 +102,7 @@ class Harness:
                     self.adapters[kind](config) if kind in self.adapters else self.feed
                 ),
                 applications=self.desk,
+                today=NOW.date,
             ),
             FLOWS,
         )

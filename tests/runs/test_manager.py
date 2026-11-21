@@ -245,7 +245,7 @@ async def finished_enrichments(harness: Harness) -> list[Run]:
 
 
 class TestAutoEnrichment:
-    """The scripted job scores 83.5."""
+    """The scripted job scores 85, posted on the harness date."""
 
     async def test_a_search_enriches_a_lead_at_the_minimum(
         self, harness: Harness, strategy: SeekerStrategy
@@ -266,7 +266,7 @@ class TestAutoEnrichment:
             [draft] = session.scalars(select(Draft)).all()
             assert draft.channel == "cover_letter"
 
-    @pytest.mark.parametrize("minimum", [84, None], ids=["below the minimum", "switched off"])
+    @pytest.mark.parametrize("minimum", [86, None], ids=["below the minimum", "switched off"])
     async def test_otherwise_the_search_starts_nothing(
         self, harness: Harness, strategy: SeekerStrategy, minimum: int | None
     ) -> None:
