@@ -44,6 +44,8 @@ COUNTRIES: dict[str, str] = {
     "israel": "IL", "turkey": "TR", "united arab emirates": "AE", "uae": "AE",
 }  # fmt: skip
 ANYWHERE = re.compile(r"\b(?:anywhere|worldwide|world-wide|global(?:ly)?|any location)\b", re.I)
+# Away from "remote", "global" mostly describes the company ("a global ecosystem"), not the hire.
+WORLDWIDE = re.compile(r"\b(?:anywhere|worldwide|world-wide|any location)\b", re.I)
 REMOTE = re.compile(r"\bremote\b", re.I)
 HYBRID = re.compile(r"\bhybrid\b", re.I)
 ON_SITE = re.compile(r"\b(?:on-?site|in[- ]office|hybrid)\b", re.I)
@@ -113,8 +115,10 @@ class EligibilityChecker:
             found = self._scope(field or "")
             if found:
                 return found
-        if ANYWHERE.search(listing.summary):
-            return Eligibility(verdict="yes", evidence=_snippet(listing.summary, ANYWHERE))
+        # Prose alone saying "remote" may mean a day a week; then only a scoped mention counts.
+        structured = f"{listing.location_string or ''} {listing.remote_status_raw or ''}"
+        if REMOTE.search(structured) and WORLDWIDE.search(listing.summary):
+            return Eligibility(verdict="yes", evidence=_snippet(listing.summary, WORLDWIDE))
         return self._scope(listing.summary) or Eligibility(
             verdict="unknown", evidence="remote, scope not stated"
         )

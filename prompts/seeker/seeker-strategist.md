@@ -61,7 +61,7 @@ If the location or country is missing from the CV, look for it in the preference
 
 Then set:
 
-- `discipline`: exactly one of `engineering`, `design`, `marketing`, `product`, `data`, `ops`, `founder`, the one most represented in the three most recent roles. On a tie, prefer the one the preferences stress.
+- `discipline`: exactly one of `engineering`, `design`, `marketing`, `product`, `data`, `ops`, `sales`, `support`, `founder`, the one most represented in the three most recent roles. On a tie, prefer the one the preferences stress.
 - `secondary_disciplines`: up to 2 more when the CV shows a mix (a founding engineer with product work gets `product`). Never repeat the primary one.
 
 ### Step 2: Parse the preferences
@@ -76,6 +76,7 @@ Fill `preferences` from the free text. Use an empty list or `null` when the user
 - `excluded_company_attributes`: kinds of employer or client (`agency`, `staffing`, `outsourcing`), as short literal words.
 - `excluded_companies`: company names the user named, verbatim. Empty when none.
 - `deal_breakers`: conditions the user refuses (`on-call rotation`, `unpaid trial task`, `US hours`), in the user's wording. A judge reads these against each listing, so they may be phrases.
+- `max_company_size`: the largest employer the user accepts, as a staff count, such as `500` for "companies under 500 people" or "no big corporations, at most 500 staff". `null` unless the user named a size.
 - `salary_floor`: the minimum salary the user named, as one `{amount, currency, period}` object exactly as stated, with an ISO 4217 currency code and `period` one of `year`, `month`, `day`, `hour`. `null` unless the user named one.
 - `rate_floor`: the minimum freelance rate the user named, in the same form. A floor stated only as a project total has no usable form: use `null` and say so in `concerns`. `null` unless the user named one.
 
@@ -174,7 +175,8 @@ Return the result as the structured output, not as a file. Its JSON shape, for a
     "excluded_companies": [],
     "salary_floor": {"amount": 90000, "currency": "EUR", "period": "year"},
     "rate_floor": {"amount": 90, "currency": "EUR", "period": "hour"},
-    "deal_breakers": ["on-call rotation", "unpaid trial task"]
+    "deal_breakers": ["on-call rotation", "unpaid trial task"],
+    "max_company_size": null
   },
   "work_auth_blockers": ["US citizenship required", "must be authorized to work in the US"],
   "must_have_skills": ["Go", "Rust", "PostgreSQL"],

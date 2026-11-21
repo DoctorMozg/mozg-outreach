@@ -23,6 +23,7 @@ from mozg_outreach.pipelines.seeker.models import (
     KindPlan,
     Listing,
     ListingKind,
+    PlacePreferences,
     ScoutedListing,
     ScoutInput,
     ScoutResult,
@@ -35,6 +36,7 @@ from mozg_outreach.pipelines.seeker.screening import ListingScreener, ScreenRule
 from mozg_outreach.pipelines.seeker.skills import SkillMatcher
 from mozg_outreach.pipelines.steps import PipelineSteps
 from mozg_outreach.scoring.seeker import ScoreProfile
+from mozg_outreach.storage.models import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -67,9 +69,15 @@ class KindScreening(BaseModel):
 class SeekerSearch:
     """Jobs and gigs for one person: one strategy, one board list, one judge, scored per kind."""
 
-    def __init__(self, steps: PipelineSteps, boards: list[Board]) -> None:
+    def __init__(
+        self,
+        steps: PipelineSteps,
+        boards: list[Board],
+        refused_apply_sites: list[str] | None = None,
+    ) -> None:
         self._steps = steps
         self._boards = boards
+        self._refused_apply_sites = refused_apply_sites or []
 
     async def plan(self, brief: SeekerBrief, feedback: str | None = None) -> SeekerStrategy:
         payload = SeekerStrategyInput(
@@ -152,7 +160,7 @@ class SeekerSearch:
             scope = brief.scope(kind)
             if scope is None or strategy.plan_for(kind) is None:
                 continue
-            rules = ScreenRules.for_seeker(strategy, scope.recency_days)
+            rules = ScreenRules.for_seeker(strategy, scope.recency_days, self._refused_apply_sites)
             part = ListingScreener(rules, today).screen([s for s in scouted if s.kind == kind])
             screening.kept += part.kept[: scope.limit]
             screening.excluded += part.excluded
@@ -160,10 +168,12 @@ class SeekerSearch:
         return screening
 
     async def judge(self, listings: list[Listing], strategy: SeekerStrategy) -> Judgments:
+        prefs = strategy.preferences
         context = JudgeContext(
             cv=strategy.cv,
+            places=PlacePreferences(remote=prefs.remote, regions_allowed=prefs.regions_allowed),
             discipline=strategy.discipline,
-            deal_breakers=strategy.preferences.deal_breakers,
+            deal_breakers=prefs.deal_breakers,
             terms=[*strategy.skills(), *strategy.nice_to_have_skills],
         )
         return await ListingJudge(self._steps).judge(listings, context)
@@ -181,11 +191,13 @@ class SeekerSearch:
             prefs = strategy.preferences
             profile = ScoreProfile(
                 seniority=strategy.cv.seniority,
+                languages=strategy.cv.languages_spoken,
                 weights=plan.scoring_weights,
                 pay_floor=prefs.salary_floor if kind == "job" else prefs.rate_floor,
                 engagement_types=prefs.engagement_types,
                 discipline=strategy.discipline,
                 secondary_disciplines=strategy.secondary_disciplines,
+                max_company_size=prefs.max_company_size,
             )
             ranker = Ranker(SkillMatcher(strategy), profile, today)
             ranked += ranker.rank(of_kind, judgments)
@@ -267,6 +279,21 @@ def load_boards(path: Path) -> list[Board]:
 
 
 COLUMNS = ("company", "role", "location", "pay", "duration", "posted_on", "url", "apply_url")
+
+
+def with_research(listing: Listing, fields: JsonObject) -> Listing | None:
+    """The listing with what field research found, to judge it again; None when it found nothing."""
+    facts = []
+    for name, raw in fields.items():
+        value = FieldValue.model_validate(raw).value
+        if name in COLUMNS or value in (None, "", []):
+            continue
+        shown = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+        facts.append(f"- {name}: {shown}")
+    if not facts:
+        return None
+    found = "\n".join(["", "", "Researched about this listing:", *facts])
+    return listing.model_copy(update={"summary": listing.summary + found})
 
 
 def to_candidate(listing: Listing) -> ItemCandidate:

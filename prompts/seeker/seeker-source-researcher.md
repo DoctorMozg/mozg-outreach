@@ -74,7 +74,7 @@ A board that lists both salaried roles and freelance contracts gets both kinds, 
 1. Note the access barriers: rate limits, JavaScript rendering, geographic limits.
 1. Set `language_hint` to the ISO 639-1 code of the board's main listing language, such as `de` for a German board. Use `en` for English boards.
 1. Set `kinds` to the searched kinds the board actually lists: `job`, `gig`, or both.
-1. Set `disciplines` to the disciplines the board serves, from `engineering`, `design`, `marketing`, `product`, `data`, `ops`, `founder`, or an empty list when it serves all of them.
+1. Set `disciplines` to the disciplines the board serves, from `engineering`, `design`, `marketing`, `product`, `data`, `ops`, `sales`, `support`, `founder`, or an empty list when it serves all of them.
 1. Score `relevance_score` 1-10 against this candidate and drop anything below 5.
 
 A guidance entry needs only a working about or marketing page. Set `type` to `guidance`, `kinds` to `["gig"]`, `scrape_allowed` to `false`, `scrape_hints` to `N/A, no public listings`, and put the way in (apply link, referral route) in `guidance_note`.

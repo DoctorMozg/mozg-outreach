@@ -31,7 +31,12 @@ from mozg_outreach.pipelines.seeker.models import (
     SeekerStrategy,
 )
 from mozg_outreach.pipelines.seeker.screening import StackGate
-from mozg_outreach.pipelines.seeker.search import SeekerSearch, load_boards, to_candidate
+from mozg_outreach.pipelines.seeker.search import (
+    SeekerSearch,
+    load_boards,
+    to_candidate,
+    with_research,
+)
 from mozg_outreach.pipelines.seeker.skills import SkillMatcher
 from mozg_outreach.pipelines.seeker.telegram_posts import TelegramPosts, TelegramRequest
 from mozg_outreach.pipelines.summary import (
@@ -51,6 +56,7 @@ from mozg_outreach.runs.flow import (
     RunState,
 )
 from mozg_outreach.runs.inputs import ProjectInputs
+from mozg_outreach.settings.store import SettingsStore
 from mozg_outreach.sources.telegram import (
     TelegramAdapter,
     TelegramConfig,
@@ -78,7 +84,7 @@ MAX_EXCLUDED_KEPT = 100
 FEED_DOMAINS: dict[str, tuple[str, ...]] = {
     "remoteok": ("remoteok.com",),
     "remotive": ("remotive.com",),
-    "arbeitnow": ("arbeitnow.com",),
+    "arbeitnow": ("arbeitnow.com", "arbeitnow.fr"),
     "hn_whoishiring": ("news.ycombinator.com", "hn.algolia.com"),
     "greenhouse": ("boards.greenhouse.io",),
     "lever": ("jobs.lever.co",),
@@ -141,7 +147,9 @@ def _strategy(ctx: Ctx) -> SeekerStrategy:
 
 
 def _search(ctx: Ctx) -> SeekerSearch:
-    return SeekerSearch(ctx.steps, load_boards(BOARDS))
+    with ctx.db.session() as session:
+        refused = SettingsStore(session).load().refused_apply_sites
+    return SeekerSearch(ctx.steps, load_boards(BOARDS), refused)
 
 
 def _sources(ctx: Ctx) -> list[SourceConfig]:
@@ -488,6 +496,41 @@ async def fields(ctx: Ctx) -> PhaseResult:
     return None
 
 
+async def recheck(ctx: Ctx) -> PhaseResult:
+    """Judges researched leads again with what research found, such as office days or a language."""
+    with ctx.db.session() as session:
+        found = [
+            (item.id, listing_of(item)[0], item.fields)
+            for item in _open(session, ctx.state.item_ids)
+        ]
+    researched = [
+        (item_id, listing, augmented)
+        for item_id, listing, fields in found
+        if (augmented := with_research(listing, fields)) is not None
+    ]
+    if not researched:
+        return None
+    search, strategy = _search(ctx), _strategy(ctx)
+    judgments = await search.judge([augmented for _, _, augmented in researched], strategy)
+    ctx.state.concerns += judgments.concerns
+    # Skills are matched on the listing as found, so a researched stack doesn't add to them.
+    ranked = search.rank([listing for _, listing, _ in researched], judgments, strategy, ctx.today)
+    ids = {listing.key: item_id for item_id, listing, _ in researched}
+    lowered = 0
+    with ctx.db.session() as session:
+        items = ItemRepository(session)
+        for entry in ranked:
+            if entry.judgment is None:
+                continue  # a failed batch keeps the first judgment
+            item = session.get_one(Item, ids[entry.listing.key])
+            lowered += (entry.score.total or 0) < (item.score_total or 0)
+            items.set_detail(item, JUDGMENT, entry.judgment)
+            items.set_score(item, entry.score)
+    logger.info("rechecked %d researched leads, %d scored lower", len(researched), lowered)
+    ctx.emit("rechecked", {"items": len(researched), "lowered": lowered})
+    return None
+
+
 async def summarize(ctx: Ctx) -> PhaseResult:
     """Patterns and next steps across the scored leads, cited by item id."""
     if not ctx.state.options.summary:
@@ -564,6 +607,7 @@ SEEKER_SEARCH = FlowSpec[SeekerSearchState](
         Phase("score", score),
         Phase("identify", identify),
         Phase("fields", fields),
+        Phase("recheck", recheck),
         Phase("summarize", summarize),
         Phase("auto_enrich", auto_enrich),
     ),

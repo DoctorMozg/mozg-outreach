@@ -7,10 +7,16 @@ from mozg_outreach.domain import (
     FieldSpec,
     FieldType,
     FieldValue,
+    ItemScore,
     RunStatus,
 )
 from mozg_outreach.pipelines.fields import FieldProposal, FieldResearchResult, ResearchedValue
-from mozg_outreach.pipelines.seeker.models import JudgeResult, SeekerStrategy
+from mozg_outreach.pipelines.seeker.models import (
+    JudgeResult,
+    ListingJudgment,
+    SeekerStrategy,
+    StatedRequirement,
+)
 from mozg_outreach.pipelines.seeker.search import COLUMNS
 from mozg_outreach.runs.flow import GateAnswer
 from mozg_outreach.runs.seeker import SeekerSearchState
@@ -129,10 +135,20 @@ def draft_ids(harness: Harness) -> list[str]:
         return [f.id for f in FieldSpec.model_validate(draft.spec).fields]
 
 
+OFFICE = StatedRequirement(
+    kind="work_mode",
+    detail="three office days a week",
+    strength="required",
+    candidate_meets="no",
+    quote="Three days a week in our Berlin office",
+)
+
+
 class TestSearchFields:
-    async def test_top_lead_gets_typed_values_and_the_rest_are_skipped(
-        self, harness: Harness, strategy: SeekerStrategy
-    ) -> None:
+    async def search(
+        self, harness: Harness, strategy: SeekerStrategy, rejudged: JudgeResult
+    ) -> Run:
+        """Two leads, the top one researched; `rejudged` is the judge's second look at it."""
         project_id = harness.seeker_project()
         accept_spec(harness, project_id)
         harness.feed.extra.append(
@@ -154,12 +170,18 @@ class TestSearchFields:
         harness.script(
             {
                 "seeker-strategist": [strategy],
-                "seeker-judge": [judged],
+                "seeker-judge": [judged, rejudged],
                 "lead-identifier": [identity(company()), identity(company())],
                 "field-researcher": [research(12, "yes")],
             }
         )
-        run = await finished_search(harness, project_id, {"research_fields_top": 1})
+        return await finished_search(harness, project_id, {"research_fields_top": 1})
+
+    async def test_top_lead_gets_typed_values_and_the_rest_are_skipped(
+        self, harness: Harness, strategy: SeekerStrategy
+    ) -> None:
+        same = JudgeResult(judgments=[judgment(FEED_URL)], concerns=[])
+        run = await self.search(harness, strategy, same)
 
         [request] = harness.runner.payloads["field-researcher"]
         sent = request.model_dump()
@@ -176,6 +198,28 @@ class TestSearchFields:
             assert not {"team_size", "visa"} & set(other.fields)
         assert sent["subject"]["domain"] == "acme.example", "identity facts feed the subject"
         assert any("'visa'" in c for c in state.concerns)
+
+    async def test_researched_leads_are_judged_again_with_what_was_found(
+        self, harness: Harness, strategy: SeekerStrategy
+    ) -> None:
+        office = JudgeResult(judgments=[judgment(FEED_URL, requirements=[OFFICE])], concerns=[])
+        run = await self.search(harness, strategy, office)
+
+        assert run.status == RunStatus.COMPLETE, run.error
+        _, again = harness.runner.payloads["seeker-judge"]
+        [listing] = again.model_dump()["listings"]
+        assert listing["key"] == FEED_URL, "only the researched lead is judged again"
+        assert "- team_size: 12" in listing["summary"]
+        with harness.db.session() as session:
+            item = session.scalars(select(Item).where(Item.dedup_key == FEED_URL)).one()
+            [location] = [
+                a
+                for a in ItemScore.model_validate(item.score).axes
+                if a.axis == "location_eligibility"
+            ]
+            assert location.value == 20.0
+            judged = ListingJudgment.model_validate(item.details["judgment"])
+            assert judged.requirements == [OFFICE]
 
     async def test_no_accepted_spec_or_zero_top_skips_research(
         self, harness: Harness, strategy: SeekerStrategy

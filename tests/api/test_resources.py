@@ -472,12 +472,20 @@ class TestSettings:
         with api.services.db.session() as session:
             session.execute(delete(AppSettings))
 
-        assert await api.ok("GET", "/api/settings") == {"auto_enrich_min_score": 80}
+        assert await api.ok("GET", "/api/settings") == {
+            "auto_enrich_min_score": 80,
+            "refused_apply_sites": [],
+        }
+
+    async def test_refused_apply_sites_are_saved(self, api: Api) -> None:
+        body = {"auto_enrich_min_score": None, "refused_apply_sites": ["hh.ru"]}
+        await api.ok("PUT", "/api/settings", body)
+        assert await api.ok("GET", "/api/settings") == body
 
     async def test_saved_settings_come_back(self, api: Api) -> None:
         for minimum in (70, None):
             saved = await api.ok("PUT", "/api/settings", {"auto_enrich_min_score": minimum})
-            assert saved == {"auto_enrich_min_score": minimum}
+            assert saved == {"auto_enrich_min_score": minimum, "refused_apply_sites": []}
             assert await api.ok("GET", "/api/settings") == saved
 
     async def test_a_score_over_100_is_refused(self, api: Api) -> None:
@@ -486,4 +494,7 @@ class TestSettings:
         refused = await api.client.put("/api/settings", json={"auto_enrich_min_score": 101})
 
         assert refused.status_code == 422
-        assert await api.ok("GET", "/api/settings") == {"auto_enrich_min_score": 75}
+        assert await api.ok("GET", "/api/settings") == {
+            "auto_enrich_min_score": 75,
+            "refused_apply_sites": [],
+        }

@@ -17,7 +17,9 @@ Period = Literal["year", "month", "day", "hour"]
 PayBasis = Literal["year", "month", "day", "hour", "project"]
 ListingKind = Literal["job", "gig"]
 KINDS: tuple[ListingKind, ...] = ("job", "gig")
-Discipline = Literal["engineering", "design", "marketing", "product", "data", "ops", "founder"]
+Discipline = Literal[
+    "engineering", "design", "marketing", "product", "data", "ops", "sales", "support", "founder"
+]
 # Salaried and freelance work on one scale, so one preference list covers both kinds.
 EngagementType = Literal[
     "full_time",
@@ -39,6 +41,7 @@ ExcludedReason = Literal[
     "location_mismatch",
     "missing_must_have",
     "secondary_stack",
+    "apply_site",
 ]
 
 
@@ -165,6 +168,9 @@ class SeekerPreferences(PlacePreferences):
     salary_floor: Money | None = Field(description="Null unless the user named a minimum salary.")
     rate_floor: Money | None = Field(description="Null unless the user named a minimum rate.")
     deal_breakers: list[str]
+    max_company_size: int | None = Field(
+        default=None, gt=0, description="Null unless the user named a largest employer, in staff."
+    )
 
 
 class KindPlan(BaseModel):
@@ -354,6 +360,26 @@ class Excluded(BaseModel):
     detail: str
 
 
+RequirementKind = Literal[
+    "language", "work_authorization", "location", "work_mode", "travel", "other"
+]
+
+
+class StatedRequirement(BaseModel):
+    """Something the listing demands of the candidate, not of the work itself."""
+
+    kind: RequirementKind
+    detail: str = Field(description="What it asks, e.g. 'fluent French' or 'two office days'.")
+    language: str | None = Field(
+        default=None, description="For a language: its English name, e.g. 'French'; else null."
+    )
+    strength: Literal["required", "preferred"]
+    candidate_meets: Literal["yes", "no", "unclear"] = Field(
+        description="Whether the CV and place preferences meet it; 'unclear' when they don't say."
+    )
+    quote: str = Field(description="Verbatim text from the listing that states it.")
+
+
 class ListingJudgment(BaseModel):
     """What the judge reads from a job or gig text; Python turns it into score axes."""
 
@@ -370,11 +396,19 @@ class ListingJudgment(BaseModel):
         description="The work's main languages and core technologies; empty if none are named.",
     )
     deal_breaker_hits: list[str] = Field(description="User deal-breakers the text mentions.")
+    company_size: int | None = Field(
+        default=None, gt=0, description="The employer's staff count the text states; null if none."
+    )
+    requirements: list[StatedRequirement] = Field(
+        default_factory=list,
+        description="Languages, permits, place, office presence and travel asked of the candidate.",
+    )
     summary: str = Field(description="One sentence on why this does or doesn't fit.")
 
 
 class JudgeInput(BaseModel):
     cv: CvProfile
+    places: PlacePreferences = Field(description="Where and how the candidate wants to work.")
     discipline: Discipline | None = Field(description="The candidate's discipline, if known.")
     deal_breakers: list[str]
     listings: list[Listing] = Field(min_length=1, max_length=10)

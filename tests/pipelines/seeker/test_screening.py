@@ -30,6 +30,16 @@ class TestEligibility:
             ("Remote", "Remote", "Authorized to work and based in Germany.", "yes"),
             ("London, UK", None, "Hybrid, 3 days in office.", "no"),
             ("Remote", "Remote", "US citizens only.", "no"),
+            ("Remote", "Remote", "We serve a global customer base.", "unknown"),
+            ("Remote", "Remote", "Remote, global team.", "yes"),
+            (
+                "Bordeaux",
+                None,
+                "Mirakl helps a global ecosystem. 1 day of remote work a week.",
+                "unknown",
+            ),
+            ("Germany", None, "A globally distributed company and remote-friendly.", "unknown"),
+            ("Paris", None, "Work from anywhere. Remote within France.", "no"),
         ],
     )
     def test_verdicts(
@@ -103,7 +113,7 @@ JAVA_POSTING = "We build our services in Java and Oracle. " * 12
 
 class TestScreener:
     def test_kept_listings_come_newest_first(self, strategy: SeekerStrategy) -> None:
-        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7), TODAY).screen(
+        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7, []), TODAY).screen(
             [
                 scouted("telegram", url="https://t.me/a/1", title="Old", posted_date="2026-11-09"),
                 scouted(url="https://a.example/2", title="New", posted_date="2026-11-14"),
@@ -119,7 +129,9 @@ class TestScreener:
             url="https://a.example/5", title="Backend", summary_snippet="Remote role."
         )
 
-        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7), TODAY).screen([snippet])
+        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7, []), TODAY).screen(
+            [snippet]
+        )
 
         assert [e.reason for e in screening.excluded] == ["missing_must_have"]
         assert screening.kept == []
@@ -129,12 +141,52 @@ class TestScreener:
             url="https://a.example/6", title="Backend", summary_snippet="Python, remote EU."
         )
 
-        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7), TODAY).screen([snippet])
+        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7, []), TODAY).screen(
+            [snippet]
+        )
 
         assert [item.key for item in screening.kept] == ["https://a.example/6"]
 
+    def test_a_listing_applying_on_a_refused_site_is_excluded(
+        self, strategy: SeekerStrategy
+    ) -> None:
+        hh = "https://hh.ru/vacancy/139418184"
+        rules = ScreenRules.for_seeker(strategy, 7, ["https://www.HH.ru/", " "])
+        screening = ListingScreener(rules, TODAY).screen(
+            [
+                scouted("telegram", url="https://t.me/jobs/1", title="A", apply_url=hh),
+                scouted(
+                    "telegram",
+                    url="https://t.me/jobs/2",
+                    title="B",
+                    apply_url="https://spb.hh.ru/v/1",
+                ),
+                scouted(
+                    "telegram",
+                    url="https://t.me/jobs/3",
+                    title="C",
+                    apply_url="https://hh.ru/vacancy/3",
+                    telegram_contact={
+                        "handle": "recruiter",
+                        "name": None,
+                        "quote": "write @recruiter",
+                    },
+                ),
+                scouted(url="https://a.example/4", title="D", apply_url="https://ohh.ru/jobs/4"),
+            ]
+        )
+
+        assert [(e.reason, e.detail) for e in screening.excluded] == [
+            ("apply_site", "applies on hh.ru"),
+            ("apply_site", "applies on hh.ru"),
+        ]
+        assert sorted(item.key for item in screening.kept) == [
+            "https://a.example/4",
+            "https://t.me/jobs/3",
+        ]
+
     def test_each_gate_names_its_reason(self, strategy: SeekerStrategy) -> None:
-        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7), TODAY).screen(
+        screening = ListingScreener(ScreenRules.for_seeker(strategy, 7, []), TODAY).screen(
             [
                 scouted(),
                 scouted(url="https://a.example/1", title="Old", posted_date="2026-10-01"),

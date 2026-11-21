@@ -1,5 +1,6 @@
 """Deterministic job and gig scoring: 0-100 axes from Python checks and the judge's reads."""
 
+import re
 from datetime import date
 
 from pydantic import BaseModel
@@ -13,6 +14,7 @@ from mozg_outreach.pipelines.seeker.models import (
     Money,
     ScoringWeights,
     Seniority,
+    StatedRequirement,
 )
 from mozg_outreach.pipelines.seeker.pay import hourly_usd
 from mozg_outreach.pipelines.seeker.skills import SkillMatch
@@ -40,17 +42,24 @@ UNKNOWN = 50.0
 DEAL_BREAKER_CAP = 40.0
 NO_SKILL_POINTS = 15.0
 NOT_JUDGED = AxisValue(None, "not judged yet")
+# Unmet, these rule the candidate out; place, office and travel only weigh on location.
+HARD_REQUIREMENTS = frozenset({"language", "work_authorization", "other"})
+PLACE_REQUIREMENTS = frozenset({"location", "work_mode", "travel"})
+PLACE_UNMET_CAP = 20.0
+PLACE_DOUBT_CAP = 50.0
 
 
 class ScoreProfile(BaseModel):
     """What scoring needs from a strategy, for one listing kind."""
 
     seniority: Seniority
+    languages: list[str] = []
     weights: ScoringWeights
     pay_floor: Money | None
     engagement_types: list[EngagementType] | None = None
     discipline: Discipline | None = None
     secondary_disciplines: list[Discipline] = []
+    max_company_size: int | None = None
 
 
 class ScoreInput(BaseModel):
@@ -67,7 +76,7 @@ class SeekerScorer:
         values = {
             "skill_match": self.skill_match(data.skills),
             "seniority_fit": self.seniority_fit(profile.seniority, judgment),
-            "location_eligibility": self.location(data.listing),
+            "location_eligibility": self.location(data.listing, judgment),
             "pay_fit": self.pay_fit(data.listing, profile.pay_floor),
             "recency": self.recency(data.listing, data.today),
             "counterparty": self.counterparty(judgment),
@@ -90,6 +99,20 @@ class SeekerScorer:
         kind, wanted = judgment.engagement_type, profile.engagement_types
         if kind and wanted is not None and kind not in wanted:
             blockers.append(f"engagement type {kind} is not one the user wants")
+        size, limit = judgment.company_size, profile.max_company_size
+        if size and limit and size > limit:
+            blockers.append(f"about {size} staff, over the limit of {limit}")
+        disciplines = {profile.discipline, *profile.secondary_disciplines}
+        found = judgment.discipline
+        if profile.discipline and found and found not in disciplines:
+            blockers.append(f"{found} role, outside the CV's disciplines")
+        for need in judgment.requirements:
+            if (
+                need.kind in HARD_REQUIREMENTS
+                and need.strength == "required"
+                and meets(need, profile.languages) == "no"
+            ):
+                blockers.append(f'requires {need.detail}: "{need.quote}"')
         return blockers
 
     @staticmethod
@@ -124,9 +147,18 @@ class SeekerScorer:
         return AxisValue(points, f"asks {asked}, CV is {cv_level}")
 
     @staticmethod
-    def location(listing: Listing) -> AxisValue:
+    def location(listing: Listing, judgment: ListingJudgment | None) -> AxisValue:
+        """The board's location fields, lowered by what the text asks about place and office."""
         points = {"yes": 100.0, "unknown": UNKNOWN, "no": 0.0}[listing.eligibility]
-        return AxisValue(points, listing.eligibility_evidence or listing.eligibility)
+        reason = listing.eligibility_evidence or listing.eligibility
+        for need in judgment.requirements if judgment else []:
+            if need.kind not in PLACE_REQUIREMENTS or need.candidate_meets == "yes":
+                continue
+            unmet = need.strength == "required" and need.candidate_meets == "no"
+            cap = PLACE_UNMET_CAP if unmet else PLACE_DOUBT_CAP
+            if cap < points:
+                points, reason = cap, f'{need.detail}: "{need.quote}"'
+        return AxisValue(points, reason)
 
     @staticmethod
     def pay_fit(listing: Listing, floor_money: Money | None) -> AxisValue:
@@ -176,6 +208,20 @@ class SeekerScorer:
         if found in profile.secondary_disciplines:
             return AxisValue(70.0, f"{found}, a secondary discipline")
         return AxisValue(20.0, f"{found}, outside the CV's disciplines")
+
+
+def meets(need: StatedRequirement, languages: list[str]) -> str:
+    """A language the CV doesn't list is unmet whatever the judge read; levels are its call.
+
+    A CV that lists no languages says nothing, so the judge's reading stands."""
+    if need.kind == "language" and need.language and languages:
+        # "German B2", "Native Russian": any word of an entry can be the language's name.
+        spoken = {
+            word for entry in languages for word in re.findall(r"[^\W\d_]+", entry.casefold())
+        }
+        if need.language.casefold() not in spoken:
+            return "no"
+    return need.candidate_meets
 
 
 def band_fit(low: float, high: float, floor: float, band: str) -> AxisValue:

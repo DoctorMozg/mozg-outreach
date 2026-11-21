@@ -13,6 +13,7 @@ from mozg_outreach.pipelines.seeker.models import (
     JudgeResult,
     Listing,
     ListingJudgment,
+    PlacePreferences,
 )
 from mozg_outreach.pipelines.steps import PipelineSteps
 
@@ -23,6 +24,7 @@ JUDGE_BATCH = 10
 
 class JudgeContext(BaseModel):
     cv: CvProfile
+    places: PlacePreferences
     discipline: Discipline | None
     deal_breakers: list[str]
     terms: list[str]
@@ -67,6 +69,7 @@ class ListingJudge:
     def _input(batch: list[Listing], context: JudgeContext) -> JudgeInput:
         return JudgeInput(
             cv=context.cv,
+            places=context.places,
             discipline=context.discipline,
             deal_breakers=context.deal_breakers,
             listings=[listing.for_agents(context.terms) for listing in batch],

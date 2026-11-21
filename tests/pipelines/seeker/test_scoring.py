@@ -3,6 +3,7 @@ from datetime import date
 
 import pytest
 
+from mozg_outreach.domain import ItemScore
 from mozg_outreach.pipelines.seeker.models import (
     GIG_WEIGHTS,
     JOB_WEIGHTS,
@@ -13,7 +14,7 @@ from mozg_outreach.pipelines.seeker.models import (
 )
 from mozg_outreach.pipelines.seeker.pay import PayParser
 from mozg_outreach.pipelines.seeker.skills import SkillMatcher
-from mozg_outreach.scoring.seeker import ScoreInput, ScoreProfile, SeekerScorer
+from mozg_outreach.scoring.seeker import DEAL_BREAKER_CAP, ScoreInput, ScoreProfile, SeekerScorer
 
 from .conftest import TODAY, judgment, listing
 
@@ -218,6 +219,56 @@ class TestTotal:
         score = SeekerScorer().score(make_input(job_profile, listing(), engagement_type="contract"))
         assert score.blockers == []
 
+    @pytest.mark.parametrize(
+        ("discipline", "blocked"),
+        [
+            ("sales", True),
+            ("product", True),
+            ("data", False),
+            ("engineering", False),
+            (None, False),
+        ],
+    )
+    def test_a_role_outside_the_cv_disciplines_caps_the_total(
+        self,
+        make_input: Callable[..., ScoreInput],
+        job_profile: ScoreProfile,
+        discipline: str | None,
+        blocked: bool,
+    ) -> None:
+        profile = job_profile.model_copy(
+            update={"discipline": "engineering", "secondary_disciplines": ["data"]}
+        )
+        score = SeekerScorer().score(make_input(profile, listing(), discipline=discipline))
+        assert score.blockers == (
+            [f"{discipline} role, outside the CV's disciplines"] if blocked else []
+        )
+        assert (score.total == DEAL_BREAKER_CAP) is blocked
+
+    @pytest.mark.parametrize(
+        ("size", "limit", "blocked"),
+        [(750, 500, True), (500, 500, False), (None, 500, False), (5000, None, False)],
+    )
+    def test_an_employer_over_the_size_limit_caps_the_total(
+        self,
+        make_input: Callable[..., ScoreInput],
+        job_profile: ScoreProfile,
+        size: int | None,
+        limit: int | None,
+        blocked: bool,
+    ) -> None:
+        profile = job_profile.model_copy(update={"max_company_size": limit})
+        score = SeekerScorer().score(make_input(profile, listing(), company_size=size))
+        assert score.blockers == (
+            [f"about {size} staff, over the limit of {limit}"] if blocked else []
+        )
+
+    def test_without_a_strategy_discipline_no_role_is_blocked(
+        self, make_input: Callable[..., ScoreInput], job_profile: ScoreProfile
+    ) -> None:
+        score = SeekerScorer().score(make_input(job_profile, listing(), discipline="sales"))
+        assert score.blockers == []
+
     def test_clean_gig_scores_high(
         self, make_input: Callable[..., ScoreInput], gig_profile: ScoreProfile
     ) -> None:
@@ -236,3 +287,103 @@ class TestTotal:
         profile = job_profile.model_copy(update={"weights": zero})
         with pytest.raises(ValueError, match="sum to 0"):
             SeekerScorer().score(make_input(profile, listing()))
+
+
+def need(kind: str, detail: str, meets: str = "no", **fields: object) -> dict[str, object]:
+    values: dict[str, object] = {
+        "kind": kind,
+        "detail": detail,
+        "language": None,
+        "strength": "required",
+        "candidate_meets": meets,
+        "quote": f"{detail} is a must.",
+    }
+    return values | fields
+
+
+FRENCH = need("language", "fluent French", language="French")
+
+
+class TestRequirements:
+    """What a listing asks of the candidate: unmet languages rule it out, place doubts lower it."""
+
+    @pytest.fixture
+    def profile(self, job_profile: ScoreProfile) -> ScoreProfile:
+        return job_profile.model_copy(update={"languages": ["English C2", "Native Russian"]})
+
+    def score(
+        self, matcher: SkillMatcher, profile: ScoreProfile, *needs: dict[str, object]
+    ) -> ItemScore:
+        item = listing(eligibility="yes")
+        return SeekerScorer().score(
+            ScoreInput(
+                listing=item,
+                skills=matcher.match("Python PostgreSQL Go Kubernetes Kafka"),
+                judgment=judgment(item.key, requirements=list(needs)),
+                profile=profile,
+                today=TODAY,
+            )
+        )
+
+    def test_a_required_language_the_cv_lacks_caps_the_total(
+        self, matcher: SkillMatcher, profile: ScoreProfile
+    ) -> None:
+        score = self.score(matcher, profile, FRENCH)
+
+        assert score.total == 40.0
+        assert score.blockers == ['requires fluent French: "fluent French is a must."']
+
+    def test_the_cv_decides_even_when_the_judge_says_met(
+        self, matcher: SkillMatcher, profile: ScoreProfile
+    ) -> None:
+        score = self.score(matcher, profile, FRENCH | {"candidate_meets": "yes"})
+
+        assert score.blockers == ['requires fluent French: "fluent French is a must."']
+
+    @pytest.mark.parametrize(
+        "spoken",
+        [
+            need("language", "fluent Russian", meets="yes", language="Russian"),
+            FRENCH | {"strength": "preferred"},
+            need("work_authorization", "EU work permit", meets="unclear"),
+        ],
+        ids=["spoken", "only-a-plus", "cv-silent"],
+    )
+    def test_met_preferred_or_unclear_needs_block_nothing(
+        self, matcher: SkillMatcher, profile: ScoreProfile, spoken: dict[str, object]
+    ) -> None:
+        assert self.score(matcher, profile, spoken).blockers == []
+
+    def test_a_cv_without_languages_leaves_the_judges_reading(
+        self, matcher: SkillMatcher, job_profile: ScoreProfile
+    ) -> None:
+        english = need("language", "fluent English", meets="unclear", language="English")
+
+        assert self.score(matcher, job_profile, english).blockers == []
+
+    @pytest.mark.parametrize(
+        ("needs", "points"),
+        [
+            ([need("work_mode", "two office days a week")], 20.0),
+            ([need("location", "CET time zone", meets="unclear")], 50.0),
+            ([need("travel", "monthly travel", strength="preferred")], 50.0),
+            ([need("work_mode", "remote", meets="yes")], 100.0),
+            (
+                [need("travel", "monthly travel", meets="unclear"), need("work_mode", "on-site")],
+                20.0,
+            ),
+        ],
+        ids=["office-days", "time-zone-doubt", "travel-a-plus", "met", "worst-wins"],
+    )
+    def test_place_doubts_lower_location_without_blocking(
+        self,
+        matcher: SkillMatcher,
+        profile: ScoreProfile,
+        needs: list[dict[str, object]],
+        points: float,
+    ) -> None:
+        score = self.score(matcher, profile, *needs)
+
+        location = next(a for a in score.axes if a.axis == "location_eligibility")
+        assert location.value == points
+        assert score.blockers == []

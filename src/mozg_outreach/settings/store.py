@@ -20,6 +20,11 @@ class UserSettings(BaseModel):
         description="Leads a search scores at least this high are enriched right after it; "
         "null turns automatic enrichment off.",
     )
+    refused_apply_sites: list[str] = Field(
+        default_factory=list,
+        description="Sites the user doesn't apply through, such as hh.ru; a listing whose apply "
+        "link goes there is screened out.",
+    )
 
 
 class SettingsStore:

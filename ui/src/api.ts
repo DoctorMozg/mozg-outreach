@@ -357,6 +357,8 @@ function detailText(detail: unknown): string {
 /** Settings shared by every project; a null minimum turns auto-enrichment off. */
 export interface UserSettings {
   auto_enrich_min_score: number | null;
+  /** Sites the user doesn't apply through, such as hh.ru; listings applying there are screened out. */
+  refused_apply_sites: string[];
 }
 
 export async function call<T>(method: string, path: string, body?: unknown): Promise<T> {

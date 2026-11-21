@@ -85,7 +85,9 @@ class ListingNormalizer:
             url=raw.url,
             sources=[item.source],
             posted_on=self.posted_on(raw.posted_date),
-            pay=self._pay.parse(raw.salary_string, item.kind, raw.duration_raw),
+            pay=self._pay.parse(
+                raw.salary_string, item.kind, raw.duration_raw, raw.location_string
+            ),
             summary=raw.summary_snippet,
             apply_url=raw.apply_url,
             telegram_contact=raw.telegram_contact,

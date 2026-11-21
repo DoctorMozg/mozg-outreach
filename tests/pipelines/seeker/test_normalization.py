@@ -47,6 +47,36 @@ class TestPay:
         assert pay.basis == basis
         assert pay.hourly_min_usd == pytest.approx(hourly, abs=0.01)
 
+    @pytest.mark.parametrize(
+        ("raw", "location", "currency", "basis"),
+        [
+            ("от 1 200 000", "Алматы", "KZT", "month"),
+            ("от 300 000 ₽", None, "RUB", "month"),
+            ("250-350 тыс. руб.", "Remote", "RUB", "month"),
+            ("AED 25,000", "Dubai", "AED", "month"),
+            ("25 000", "Минск", "BYN", "month"),
+            ("$120,000", "Moscow", "USD", "year"),
+            ("1 200 000", "Berlin", None, "year"),
+        ],
+    )
+    def test_a_salary_without_a_currency_takes_its_places(
+        self, raw: str, location: str | None, currency: str | None, basis: str
+    ) -> None:
+        pay = PayParser().parse(raw, "job", None, location)
+        assert pay is not None
+        assert (pay.currency, pay.basis) == (currency, basis)
+
+    def test_thousands_in_russian(self) -> None:
+        pay = PayParser().parse("250-350 тыс. руб.", "job")
+        assert pay is not None
+        assert (pay.min, pay.max) == (250_000, 350_000)
+
+    def test_almaty_salary_is_compared_per_month(self) -> None:
+        pay = PayParser().parse("от 1 200 000", "job", None, "Алматы")
+        assert pay is not None
+        # 1.2M tenge a month is about $2,400, under a $4,000 monthly floor.
+        assert pay.hourly_min_usd == pytest.approx(1_200_000 * 0.002 / (2080 / 12), abs=0.01)
+
     def test_only_a_gig_budget_covers_a_project(self) -> None:
         pay = PayParser().parse("$150,000 total compensation", "job")
         assert pay is not None

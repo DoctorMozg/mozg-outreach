@@ -52,6 +52,7 @@ const EVENT_KINDS = [
   "channels_found",
   "channels_saved",
   "fields_researched",
+  "rechecked",
   "approach",
   "application",
   "sent",

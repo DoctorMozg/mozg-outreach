@@ -3,6 +3,7 @@
 import logging
 import re
 from datetime import date, timedelta
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 
@@ -37,9 +38,12 @@ class ScreenRules(BaseModel):
     skills: SkillRules
     blocklist: dict[ExcludedReason, list[str]]
     recency_days: int
+    refused_apply_sites: list[str] = []
 
     @classmethod
-    def for_seeker(cls, strategy: SeekerStrategy, recency_days: int) -> "ScreenRules":
+    def for_seeker(
+        cls, strategy: SeekerStrategy, recency_days: int, refused_apply_sites: list[str]
+    ) -> "ScreenRules":
         prefs = strategy.preferences
         return cls(
             cv=strategy.cv,
@@ -54,6 +58,7 @@ class ScreenRules(BaseModel):
                 ],
             },
             recency_days=recency_days,
+            refused_apply_sites=refused_apply_sites,
         )
 
 
@@ -64,6 +69,7 @@ class ListingScreener:
         self._eligibility = EligibilityChecker(rules.cv, rules.places, rules.work_auth_blockers)
         self._skills = SkillMatcher(rules.skills)
         self._blocklist = rules.blocklist
+        self._refused_sites = [s for s in map(site_host, rules.refused_apply_sites) if s]
 
     def screen(self, scouted: list[SourcedListing]) -> Screening:
         """Recency, blocklists, location, then must-have skills; kept listings come newest first."""
@@ -87,6 +93,9 @@ class ListingScreener:
         text = listing_text(listing)
         if listing.posted_on and listing.posted_on < self._oldest:
             return Excluded(listing=listing, reason="stale", detail=f"posted {listing.posted_on}")
+        refused = self._refused_site(listing)
+        if refused:
+            return Excluded(listing=listing, reason="apply_site", detail=f"applies on {refused}")
         for reason, terms in self._blocklist.items():
             term = next((t for t in terms if t.strip() and _mentions(text, t)), None)
             if term:
@@ -112,6 +121,13 @@ class ListingScreener:
             return Excluded(listing=listing, reason="missing_must_have", detail=detail)
         return listing
 
+    def _refused_site(self, listing: Listing) -> str | None:
+        """A site the user doesn't apply through, when the listing offers no other way in."""
+        if listing.telegram_contact:
+            return None
+        host = site_host(listing.apply_url or "")
+        return next((s for s in self._refused_sites if host == s or host.endswith(f".{s}")), None)
+
 
 class StackGate:
     """After judging: a required skill must be among the work's main technologies, not a mention."""
@@ -127,6 +143,13 @@ class StackGate:
         if self._skills.match(main).gate_passed:
             return None
         return Excluded(listing=listing, reason="secondary_stack", detail=f"mainly {main}")
+
+
+def site_host(raw: str) -> str:
+    """The host of a URL or bare site name, lowercase and without "www."."""
+    raw = raw.strip().lower()
+    host = urlsplit(raw if "//" in raw else f"//{raw}").hostname or ""
+    return host.removeprefix("www.")
 
 
 def listing_text(listing: Listing) -> str:
