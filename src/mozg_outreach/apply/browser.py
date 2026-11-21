@@ -7,12 +7,13 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
+from urllib.parse import urldefrag
 
 from playwright.async_api import BrowserContext, Page, Playwright, async_playwright
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
-from mozg_outreach.apply.ats import form_url
+from mozg_outreach.apply.ats import GENERIC, ats_for, form_url
 from mozg_outreach.apply.desk import ApplyAgents, OnSent
 from mozg_outreach.apply.filler import Application, FormFiller
 from mozg_outreach.apply.finder import FormFinder
@@ -66,6 +67,7 @@ class ApplyBrowser:
         self._pages[item_id] = page
         files = self._files[item_id] = Path(tempfile.mkdtemp(prefix=f"mozg-apply-{item_id}-"))
         await _open(page, url)
+        await _follow_apply_link(page)
         found = (
             []
             if await wait_for_form(page, FORM_SECONDS)
@@ -137,15 +139,19 @@ class ApplyBrowser:
                 return
 
 
+async def _follow_apply_link(page: Page) -> None:
+    """Opens where a job page's Apply link goes, so a board's job-alert box isn't the form."""
+    if ats_for(page.url) is not GENERIC:
+        return
+    link = await apply_link(page)
+    if link is None or urldefrag(link).url == urldefrag(page.url).url:
+        return
+    logger.info("opening the apply link %s of %s", link, page.url)
+    await _open(page, link)
+
+
 async def _find_form(page: Page, application: Application, finder: FormFinder) -> list[str]:
     """Gets from a job page to its form; returns what the applicant should know about how."""
-    # A plain Apply link needs no agent: open its address, never click it.
-    link = await apply_link(page)
-    if link is not None and link != page.url:
-        logger.info("no form at %s; opening its apply link %s", page.url, link)
-        await _open(page, link)
-        if await wait_for_form(page, FORM_SECONDS):
-            return []
     controls = await page_controls(page)
     if not controls:
         return ["No form and nothing to open one was found on the page."]

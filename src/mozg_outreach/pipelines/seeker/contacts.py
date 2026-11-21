@@ -17,7 +17,15 @@ logger = logging.getLogger(__name__)
 JOB_HOSTS = frozenset(
     {"greenhouse.io", "lever.co", "ashbyhq.com", "workable.com", "smartrecruiters.com"}
     | {"himalayas.app", "weworkremotely.com", "workingnomads.com", "remoteok.com", "remotive.com"}
-    | {"arbeitnow.com", "ycombinator.com", "wellfound.com", "t.me", "hh.ru", "habr.com"}
+    | {
+        "arbeitnow.com",
+        "arbeitnow.fr",
+        "ycombinator.com",
+        "wellfound.com",
+        "t.me",
+        "hh.ru",
+        "habr.com",
+    }
 )
 HR_ADDRESS = re.compile(
     r"^(careers?|jobs?|talent|recruit\w*|hr|people|hiring|join|work|cv|resumes?|apply)\b", re.I

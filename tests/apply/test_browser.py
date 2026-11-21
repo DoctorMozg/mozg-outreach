@@ -96,6 +96,21 @@ async def test_a_job_page_opens_its_apply_link_before_filling(pages: str, tmp_pa
         await browser.stop()
 
 
+async def test_a_board_page_opens_its_apply_link_instead_of_its_alert_box(
+    pages: str, tmp_path: Path
+) -> None:
+    browser = ApplyBrowser(tmp_path / "profile", headless=True)
+    try:
+        report = await browser.prepare(
+            10, f"{pages}/board_page.html", application(), agents(), print
+        )
+
+        assert report.url == f"{pages}/spa_form.html"
+        assert [f.label for f in report.filled] == ["Full name", "Email"]
+    finally:
+        await browser.stop()
+
+
 async def test_uploads_stay_on_disk_until_the_application_closes(
     pages: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
