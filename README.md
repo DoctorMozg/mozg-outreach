@@ -11,6 +11,8 @@
 
 A local web service with a React UI for outreach. In `biz` mode it finds client companies. In `seeker` mode it finds job openings and freelance gigs for one person. Either way it scores what it finds, enriches the leads you pick and drafts letters in your own voice. The AI steps run on your locally installed Claude Code through the Claude Agent SDK, using your subscription login. Drafts only: it never sends anything.
 
+<p align="center"><img src="assets/gifs/overview.gif" alt="Animation: a brief feeds search, leads are scored, the best one is enriched and becomes a draft letter that is only drafted, never sent" width="100%"></p>
+
 ```mermaid
 flowchart LR
     B["Brief<br/>+ facts"]:::brief --> F["AI report fields<br/>(biz)"]:::ai
@@ -67,7 +69,11 @@ Open <http://127.0.0.1:8742>. The server has no auth, because it drives your Cla
 1. Open a lead and click **Enrich**. It researches the company, plans who to contact, how and when, and drafts a letter for each email or LinkedIn step. Edit a draft or ask for a change, and mark each step done as you make it: the list shows the next step and how many days are left. Tick several leads in the list to enrich or re-plan them together.
 1. Browse **Registry** for people and companies, their sources, merge suggestions and the graph.
 
+<p align="center"><img src="assets/gifs/strategy-gate.gif" alt="Animation: a run pauses at awaiting_gate, the user edits the strategy and approves, then scored leads appear sorted in the report" width="100%"></p>
+
 Before step 6, open **Voice** and paste messages you wrote yourself, per channel (`email`, `dm`, `cover_letter`, `proposal`). Add style rules, one per line, and build the profile. Your rules win over inferred style. Set your name and tone (`warm`, `neutral` or `formal`) in the **Sender** section of the Brief tab: they pick the salutation and sign-off of every letter.
+
+<p align="center"><img src="assets/gifs/voice-checks.gif" alt="Animation: a stiff draft is rewritten toward the user's voice and Python checks word budget, entities, salutation, sign-off and punctuation; a rewrite that drops a name is reverted" width="100%"></p>
 
 Two more parts of the biz brief need filling in before you enrich. **Signature** (title, company, website, LinkedIn, phone, postal address, privacy URL) goes under the sign-off of every email, after naturalizing. **Things you can send** (name, about, URL) are the only offers that letters and the approach planner make, apart from a short note on how you would approach the problem.
 
@@ -86,6 +92,8 @@ The app never sends. It puts email letters into your Gmail Drafts, and you send 
 1. Send the draft from Gmail. A poller checks the threads every 5 minutes and logs sent, replied and bounced on the lead. An auto-reply is logged as out of office, and the thread stays watched.
 1. After a send, the draft shows how much you edited it and a **What you sent** diff.
 
+<p align="center"><img src="assets/gifs/gmail-drafts.gif" alt="Animation: a letter goes into Gmail Drafts after a click, the user presses send in Gmail, and the poller logs sent and replied" width="100%"></p>
+
 Guards:
 
 - At most 3 guessed addresses go to Gmail a day.
@@ -97,6 +105,8 @@ How letters are written:
 - Each biz letter gets 3 drafts that open differently: an observation, a problem or a peer story. Hard rules for English emails and DMs send a draft back to the copywriter. A subject must be 2 to 4 words with no "?" or digits. The first sentence is 20 words or fewer and doesn't start with "I" or "We". A first letter has exactly one question and no call ask, and follow-ups carry no "just following up" bumps.
 - Drafts tied on the fewest broken rules go to a separate judge, which scores them twice in swapped order. Python sums the points and only the winner is naturalized. The **Other drafts** tab shows the rest with their scores.
 - Style warnings (reading grade over 7, sentences over 22 words, more "we" than "you", too many facts, hype words) become review notes. So do openings or asks that sit close to a recent letter to another company.
+
+<p align="center"><img src="assets/gifs/draft-judge.gif" alt="Animation: three drafts open with an observation, a problem or a peer story, one is sent back for a rule break, a judge scores twice and only the winner is naturalized" width="100%"></p>
 
 The approach sequence:
 
