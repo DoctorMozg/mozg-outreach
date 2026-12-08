@@ -3,10 +3,12 @@
 # mozg-outreach
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-blue" alt="version 0.1.0">
-  <img src="https://img.shields.io/badge/python-3.12%2B-3776ab" alt="Python 3.12 or newer">
-  <img src="https://img.shields.io/badge/platform-Linux-lightgrey" alt="Linux">
-  <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-green" alt="GPL-3.0-or-later license">
+  <a href="https://github.com/DoctorMozg/mozg-outreach/releases"><img src="https://img.shields.io/github/v/release/DoctorMozg/mozg-outreach?sort=semver&amp;logo=github&amp;label=release&amp;style=flat" alt="GitHub release" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-1D5EAA?style=flat&amp;logo=python" alt="Python: 3.12+" /></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Linux-505C69?style=flat&amp;logo=linux" alt="platform: Linux" /></a>
+  <a href="#data-sources"><img src="https://img.shields.io/badge/Leads%20%2B%20jobs-6445A3?style=flat" alt="search: leads + jobs" /></a>
+  <a href="#sending-from-gmail"><img src="https://img.shields.io/badge/Drafts%20only-126B67?style=flat" alt="Drafts only" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-1D5EAA?style=flat" alt="License: GPL-3.0-or-later" /></a>
 </p>
 
 A local web service with a React UI for outreach. In `biz` mode it finds client companies. In `seeker` mode it finds job openings and freelance gigs for one person. Either way it scores what it finds, enriches the leads you pick and drafts letters in your own voice. The AI steps run on your locally installed Claude Code through the Claude Agent SDK, using your subscription login. Drafts only: it never sends anything.
