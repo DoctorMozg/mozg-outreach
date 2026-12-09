@@ -65,13 +65,15 @@ Return exactly one judgment per listing, in input order. Copy `key` unchanged.
     - `language`: a human language, such as "fluent French", "native-level German", "Do you speak Dutch?", or a listing written entirely in a language that isn't in `cv.languages_spoken`, unless it says the team works in English.
     - `work_authorization`: a work permit, visa, citizenship, residency status or security clearance.
     - `location`: where the candidate must live or be, such as a country, region, city, commuting distance or time zone overlap.
-    - `work_mode`: office presence, such as on-site, hybrid, office days, on-site weeks or relocation. A role called remote that adds any of these still gets an entry, and so does a forward-deployed or client-embedded role that works at customers' sites.
+    - `work_mode`: office presence, such as on-site, hybrid, office days, on-site weeks, "up to one remote day a week" or relocation. A role called remote that adds any of these still gets an entry.
+      - A forward-deployed, client-embedded or on-site implementation role works at customers' sites, so it always gets a `required` entry such as "works at customers' sites", even when the listing calls it remote.
+      - Quote the title when the text says nothing more.
     - `travel`: regular or required travel.
     - `other`: any other personal must-have, such as a driving licence or a degree the text calls mandatory.
   - `detail`: what it asks, in a few words, such as "fluent French" or "two office days a week in Paris".
   - `language`: for a `language` entry, the language's English name, such as `French`; `null` for other kinds.
   - `strength`: `required` when the text says must, required, mandatory, fluent, native, only candidates in, or asks it as a screening question; `preferred` when it says a plus, nice to have, ideally or preferred.
-  - `candidate_meets`: compare with `cv` and `places`. `no` when they show it is not met: a language missing from `languages_spoken` or below the level asked (fluent or native means C1 or higher, business level means B2), a country or region the candidate is outside, or any office presence while `places.remote` is `required`. `yes` when they show it is met. `unclear` when they say nothing either way. A missing CV fact is `unclear`, never `no`.
+  - `candidate_meets`: compare with `cv` and `places`. `no` when they show it is not met: a language missing from `languages_spoken` or below the level asked (fluent or native means C1 or higher, business level means B2), a country or region the candidate is outside, or any office presence, customer-site work included, while `places.remote` is `required`. `yes` when they show it is met. `unclear` when they say nothing either way. A missing CV fact is `unclear`, never `no`.
   - `quote`: the verbatim words that state it. For a listing written in another language, quote its first sentence.
   - Use an empty list when the text asks nothing of the candidate.
 - `summary`: one factual sentence on what the work asks for and how it relates to this candidate's stack, seniority and discipline. State facts, not a verdict.
@@ -147,6 +149,7 @@ Return the result as the structured output, not as a file. Its JSON shape:
 - A technology or skill in `requirements`, or a requirement without a verbatim `quote`.
 - `candidate_meets` set to `no` because the CV or `places` say nothing, instead of `unclear`.
 - A remote role with office days, on-site weeks or a time zone limit and no `work_mode` or `location` entry.
+- A forward-deployed or client-embedded role without a `required` `work_mode` entry.
 - `scope_clarity` marked `clear` without both the work and a timeline.
 - A freelance `engagement_type` on a salaried job, or a salaried one on a gig.
 - `fractional_retainer` used for a discrete consulting engagement, or missed for an ongoing leadership retainer.

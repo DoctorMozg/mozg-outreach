@@ -305,7 +305,7 @@ FRENCH = need("language", "fluent French", language="French")
 
 
 class TestRequirements:
-    """What a listing asks of the candidate: unmet languages rule it out, place doubts lower it."""
+    """What a listing asks of the candidate: unmet must-haves rule it out, doubts lower it."""
 
     @pytest.fixture
     def profile(self, job_profile: ScoreProfile) -> ScoreProfile:
@@ -362,28 +362,31 @@ class TestRequirements:
         assert self.score(matcher, job_profile, english).blockers == []
 
     @pytest.mark.parametrize(
-        ("needs", "points"),
+        ("needs", "points", "blocked"),
         [
-            ([need("work_mode", "two office days a week")], 20.0),
-            ([need("location", "CET time zone", meets="unclear")], 50.0),
-            ([need("travel", "monthly travel", strength="preferred")], 50.0),
-            ([need("work_mode", "remote", meets="yes")], 100.0),
+            ([need("work_mode", "two office days a week")], 20.0, True),
+            ([need("location", "CET time zone", meets="unclear")], 50.0, False),
+            ([need("travel", "monthly travel", strength="preferred")], 50.0, False),
+            ([need("travel", "monthly travel")], 20.0, False),
+            ([need("work_mode", "remote", meets="yes")], 100.0, False),
             (
                 [need("travel", "monthly travel", meets="unclear"), need("work_mode", "on-site")],
                 20.0,
+                True,
             ),
         ],
-        ids=["office-days", "time-zone-doubt", "travel-a-plus", "met", "worst-wins"],
+        ids=["office-days", "time-zone-doubt", "travel-a-plus", "travel", "met", "worst-wins"],
     )
-    def test_place_doubts_lower_location_without_blocking(
+    def test_place_needs_lower_location_and_unmet_office_or_place_blocks(
         self,
         matcher: SkillMatcher,
         profile: ScoreProfile,
         needs: list[dict[str, object]],
         points: float,
+        blocked: bool,
     ) -> None:
         score = self.score(matcher, profile, *needs)
 
         location = next(a for a in score.axes if a.axis == "location_eligibility")
         assert location.value == points
-        assert score.blockers == []
+        assert bool(score.blockers) == blocked

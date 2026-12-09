@@ -9,6 +9,7 @@ from mozg_outreach.pipelines.seeker.models import (
     GIG_WEIGHTS,
     JOB_WEIGHTS,
     OPENING_CHARS,
+    PERSON_LINES,
     Board,
     BoardPlan,
     ContactInput,
@@ -245,6 +246,14 @@ class TestExcerpt:
 
     def test_without_matching_lines_the_opening_is_cut(self) -> None:
         assert listing(summary=LONG_POSTING).excerpt(["Rust"], chars=1200) == LONG_POSTING[:1200]
+
+    def test_lines_about_the_person_take_the_room_before_skill_lines(self) -> None:
+        remote = LONG_POSTING.splitlines()[-1]
+        room = OPENING_CHARS + len(remote) + 1
+
+        text = listing(summary=LONG_POSTING).excerpt(["PostgreSQL"], room, first=PERSON_LINES)
+
+        assert text == f"{LONG_POSTING[:OPENING_CHARS]}\n{remote}"
 
 
 class TestJudging:

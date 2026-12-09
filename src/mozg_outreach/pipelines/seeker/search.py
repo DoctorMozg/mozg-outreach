@@ -15,6 +15,7 @@ from mozg_outreach.pipelines.seeker.listings import SourcedListing
 from mozg_outreach.pipelines.seeker.models import (
     JOB_ENGAGEMENTS,
     KINDS,
+    RESEARCHED,
     Board,
     BoardPlan,
     BoardResearchInput,
@@ -292,7 +293,7 @@ def with_research(listing: Listing, fields: JsonObject) -> Listing | None:
         facts.append(f"- {name}: {shown}")
     if not facts:
         return None
-    found = "\n".join(["", "", "Researched about this listing:", *facts])
+    found = "\n".join(["", "", RESEARCHED, *facts])
     return listing.model_copy(update={"summary": listing.summary + found})
 
 

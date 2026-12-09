@@ -53,6 +53,15 @@ class Money(BaseModel):
 
 AGENT_CHARS = 4000
 OPENING_CHARS = 800
+RESEARCHED = "Researched about this listing:"
+# What a posting asks of the person; the judge must see these lines wherever they are.
+PERSON_LINES = re.compile(
+    r"\b(?:remote|hybrid|on-?site|in-office|office|relocat\w*|travel\w*|based in|located"
+    r"|time ?zones?|visa|citizen\w*|work permit|authori[sz]ed|clearance|fluent\w*|native"
+    r"|proficien\w*|languages?|english|french|german|spanish|dutch|italian|portuguese|polish"
+    r"|forward[- ]deployed|customer sites?)\b|" + re.escape(RESEARCHED),
+    re.I,
+)
 
 
 class CvProfile(BaseModel):
@@ -333,25 +342,30 @@ class Listing(BaseModel):
     eligibility: Literal["yes", "no", "unknown"] = "unknown"
     eligibility_evidence: str | None = None
 
-    def excerpt(self, terms: list[str], chars: int = AGENT_CHARS) -> str:
-        """The opening, then each line naming a term: what an agent needs from a long posting."""
+    def excerpt(
+        self, terms: list[str], chars: int = AGENT_CHARS, first: re.Pattern[str] | None = None
+    ) -> str:
+        """The opening, then lines matching `first`, then lines naming a term, in text order."""
         if len(self.summary) <= chars:
             return self.summary
         named = re.compile("|".join(rf"\b{re.escape(t)}\b" for t in terms), re.I) if terms else None
         head, rest = self.summary[:OPENING_CHARS], self.summary[OPENING_CHARS:]
-        kept = [head]
+        lines = rest.splitlines()
+        picked: set[int] = set()
         size = len(head)
-        for line in rest.splitlines():
-            if named is None or not line.strip() or not named.search(line):
-                continue
-            if size + len(line) + 1 > chars:
-                break
-            kept.append(line)
-            size += len(line) + 1
-        return "\n".join(kept) if len(kept) > 1 else self.summary[:chars]
+        for pattern in (first, named):
+            for index, line in enumerate(lines):
+                if pattern is None or index in picked or not pattern.search(line):
+                    continue
+                if size + len(line) + 1 <= chars:
+                    picked.add(index)
+                    size += len(line) + 1
+        if not picked:
+            return self.summary[:chars]
+        return "\n".join([head, *(lines[i] for i in sorted(picked))])
 
-    def for_agents(self, terms: list[str]) -> "Listing":
-        return self.model_copy(update={"summary": self.excerpt(terms)})
+    def for_agents(self, terms: list[str], first: re.Pattern[str] | None = None) -> "Listing":
+        return self.model_copy(update={"summary": self.excerpt(terms, first=first)})
 
 
 class Excluded(BaseModel):

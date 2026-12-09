@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from mozg_outreach.agents import AgentOutputError, AgentRunError
 from mozg_outreach.pipelines.seeker.models import (
+    PERSON_LINES,
     CvProfile,
     Discipline,
     JudgeInput,
@@ -72,5 +73,5 @@ class ListingJudge:
             places=context.places,
             discipline=context.discipline,
             deal_breakers=context.deal_breakers,
-            listings=[listing.for_agents(context.terms) for listing in batch],
+            listings=[listing.for_agents(context.terms, PERSON_LINES) for listing in batch],
         )

@@ -42,8 +42,8 @@ UNKNOWN = 50.0
 DEAL_BREAKER_CAP = 40.0
 NO_SKILL_POINTS = 15.0
 NOT_JUDGED = AxisValue(None, "not judged yet")
-# Unmet, these rule the candidate out; place, office and travel only weigh on location.
-HARD_REQUIREMENTS = frozenset({"language", "work_authorization", "other"})
+# Unmet, these rule the candidate out; travel and a doubted place only weigh on location.
+HARD_REQUIREMENTS = frozenset({"language", "work_authorization", "location", "work_mode", "other"})
 PLACE_REQUIREMENTS = frozenset({"location", "work_mode", "travel"})
 PLACE_UNMET_CAP = 20.0
 PLACE_DOUBT_CAP = 50.0
