@@ -1,5 +1,5 @@
 import { Alert, Badge, Button, Card, CopyButton, Group, List, Select, SegmentedControl, Stack, Tabs, Text, Textarea, TextInput } from "@mantine/core";
-import { IconCheck, IconCopy, IconEdit, IconMail, IconSparkles } from "@tabler/icons-react";
+import { CheckIcon, CopyIcon, MailIcon, SparklesIcon, SquarePenIcon } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, type CandidateReview, type Draft, type ItemDetail, type MailThread, type Run } from "../../api";
@@ -33,7 +33,7 @@ export function Drafts({ item, onSaved, tab, onTab }: DraftsProps): ReactElement
           : `${WRITE_LABEL[item.kind]} from the panel on the right.`;
     return (
       <Card>
-        <Empty icon={<IconMail size={32} />} title="No drafts yet">
+        <Empty icon={<MailIcon size={32} />} title="No drafts yet">
           {how}
         </Empty>
       </Card>
@@ -45,7 +45,7 @@ export function Drafts({ item, onSaved, tab, onTab }: DraftsProps): ReactElement
       <Tabs value={tab && threads.has(tab) ? tab : names[0]!} onChange={onTab}>
         <Tabs.List mb="md">
           {names.map((name) => (
-            <Tabs.Tab key={name} value={name} rightSection={<Badge size="xs" variant="light" color="gray">{threads.get(name)!.length}</Badge>}>
+            <Tabs.Tab key={name} value={name} rightSection={<Badge size="xs" variant="light" color="idle">{threads.get(name)!.length}</Badge>}>
               {label(threads.get(name)![0]!)}
             </Tabs.Tab>
           ))}
@@ -126,15 +126,15 @@ function DraftThread({ versions, mail, onSaved }: { versions: Draft[]; mail: Mai
         </Group>
         {!editing && (
           <Group gap="xs">
-            <Button size="xs" variant={suggesting ? "light" : "default"} leftSection={<IconSparkles size={14} />} onClick={() => setSuggesting(!suggesting)}>
+            <Button size="xs" variant={suggesting ? "light" : "default"} leftSection={<SparklesIcon size={14} />} onClick={() => setSuggesting(!suggesting)}>
               Suggest a change
             </Button>
-            <Button size="xs" variant="default" leftSection={<IconEdit size={14} />} onClick={startEdit}>
+            <Button size="xs" variant="default" leftSection={<SquarePenIcon size={14} />} onClick={startEdit}>
               Edit
             </Button>
             <CopyButton value={draft.subject ? `${draft.subject}\n\n${draft.body}` : draft.body}>
               {({ copied, copy }) => (
-                <Button size="xs" color={copied ? "teal" : undefined} leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />} onClick={copy}>
+                <Button size="xs" color={copied ? "ok" : undefined} leftSection={copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />} onClick={copy}>
                   {copied ? "Copied" : "Copy"}
                 </Button>
               )}
@@ -153,7 +153,7 @@ function DraftThread({ versions, mail, onSaved }: { versions: Draft[]; mail: Mai
             onChange={(e) => setSuggestion(e.currentTarget.value)}
           />
           <Group>
-            <Button size="xs" leftSection={<IconSparkles size={14} />} disabled={!suggestion.trim()} loading={revise.isPending} onClick={() => revise.mutate()}>
+            <Button size="xs" leftSection={<SparklesIcon size={14} />} disabled={!suggestion.trim()} loading={revise.isPending} onClick={() => revise.mutate()}>
               Rewrite v{draft.version} as v{latest.version + 1}
             </Button>
             <Text size="xs" c="dimmed">
@@ -167,7 +167,7 @@ function DraftThread({ versions, mail, onSaved }: { versions: Draft[]; mail: Mai
         <Group justify="space-between" gap="xs">
           <Text size="sm">
             To <b>{addressed.address}</b>{" "}
-            <Badge size="xs" variant="light" color={addressed.address_confidence === "guessed" ? "orange" : "gray"}>
+            <Badge size="xs" variant="light" color={addressed.address_confidence === "guessed" ? "warn" : "idle"}>
               {addressed.address_confidence}
             </Badge>
           </Text>
@@ -211,7 +211,7 @@ function DraftThread({ versions, mail, onSaved }: { versions: Draft[]; mail: Mai
         </Card>
       )}
       {r.problems && r.problems.length > 0 && (
-        <Alert color="red" variant="light" title="Still breaks the letter rules">
+        <Alert color="danger" variant="light" title="Still breaks the letter rules">
           <List size="sm">
             {r.problems.map((p, n) => (
               <List.Item key={n}>{p}</List.Item>
@@ -220,7 +220,7 @@ function DraftThread({ versions, mail, onSaved }: { versions: Draft[]; mail: Mai
         </Alert>
       )}
       {r.review_notes && r.review_notes.length > 0 && (
-        <Alert color="yellow" variant="light" title="Review notes">
+        <Alert color="warn" variant="light" title="Review notes">
           <List size="sm">
             {r.review_notes.map((note, n) => (
               <List.Item key={n}>{note}</List.Item>
@@ -247,7 +247,7 @@ function Candidates({ candidates }: { candidates: CandidateReview[] }): ReactEle
       {candidates.map((c) => (
         <Stack key={c.variant} gap={4}>
           <Group gap="xs">
-            <Badge size="sm" variant={c.chosen ? "filled" : "light"} color={c.chosen ? "teal" : "gray"}>
+            <Badge size="sm" variant={c.chosen ? "filled" : "light"} color={c.chosen ? "ok" : "idle"}>
               {c.variant}
               {c.chosen ? " · chosen" : ""}
             </Badge>
@@ -257,7 +257,7 @@ function Candidates({ candidates }: { candidates: CandidateReview[] }): ReactEle
               </Text>
             )}
             {c.problems.length > 0 && (
-              <Text size="xs" c="red">
+              <Text size="xs" c="danger">
                 {c.problems.join("; ")}
               </Text>
             )}

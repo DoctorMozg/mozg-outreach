@@ -1,6 +1,6 @@
 import { ActionIcon, Alert, Button, Card, Code, Group, JsonInput, Modal, Select, SimpleGrid, Stack, Switch, Text, Title, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconInfoCircle, IconPlus, IconTrash } from "@tabler/icons-react";
+import { InfoIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, get, type Json, type Project, type Source, type SourceKind } from "../api";
@@ -41,13 +41,13 @@ export function Sources({ project }: { project: Project }): ReactElement {
           </Text>
         </div>
         {addable.length > 0 && (
-          <Button leftSection={<IconPlus size={16} />} onClick={add.open}>
+          <Button leftSection={<PlusIcon size={16} />} onClick={add.open}>
             Add a source
           </Button>
         )}
       </Group>
       {!seeker && (
-        <Alert variant="light" icon={<IconInfoCircle size={18} />}>
+        <Alert variant="light" icon={<InfoIcon size={18} />}>
           Business searches run on web search. Job feeds and Telegram serve seeker projects.
         </Alert>
       )}
@@ -60,8 +60,8 @@ export function Sources({ project }: { project: Project }): ReactElement {
               <Group gap="xs" wrap="nowrap">
                 <Switch checked={s.enabled} onChange={() => toggle.mutate(s)} aria-label="Enabled" />
                 <Tooltip label="Remove">
-                  <ActionIcon variant="subtle" color="red" onClick={() => remove.mutate(s)} aria-label="Remove">
-                    <IconTrash size={16} />
+                  <ActionIcon variant="subtle" color="danger" onClick={() => remove.mutate(s)} aria-label="Remove">
+                    <Trash2Icon size={16} />
                   </ActionIcon>
                 </Tooltip>
               </Group>

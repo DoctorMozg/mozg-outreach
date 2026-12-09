@@ -1,5 +1,5 @@
 import { Accordion, Anchor, Badge, Button, Card, Code, Grid, Group, Select, Stack, Text, TextInput, Timeline, Title, Tooltip } from "@mantine/core";
-import { IconArchive, IconArchiveOff, IconArrowLeft, IconDownload, IconForms, IconMail } from "@tabler/icons-react";
+import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftIcon, DownloadIcon, FormInputIcon, MailIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, type Cv, type CvChoice, enrichHint, get, type ItemDetail, type Run } from "../api";
@@ -30,21 +30,21 @@ export function ItemView({ id }: { id: number }): ReactElement {
     <Stack maw={1400} mx="auto">
       <Anchor href={href.project(i.project_id, "report")} size="sm">
         <Group gap={4}>
-          <IconArrowLeft size={14} />
+          <ArrowLeftIcon size={14} />
           Back to the report
         </Group>
       </Anchor>
       <Group gap="sm" align="center">
         <Score value={i.score_total} size="xl" />
         <Title order={2}>{i.title}</Title>
-        <Badge variant="outline" color="gray">
+        <Badge variant="outline" color="idle">
           {i.kind}
         </Badge>
         <ActivityBadge activity={i.activity} projectId={i.project_id} size="lg" />
         <EnrichedBadge item={i} size="lg" />
         <StepBadge step={i.approach_step} size="lg" />
         {i.archived_at && (
-          <Badge size="lg" variant="light" color="gray">
+          <Badge size="lg" variant="light" color="idle">
             Archived
           </Badge>
         )}
@@ -73,7 +73,7 @@ export function ItemView({ id }: { id: number }): ReactElement {
                 {i.score.blockers.length > 0 && (
                   <Group gap={4} mb="sm">
                     {i.score.blockers.map((b) => (
-                      <Badge key={b} color="red" variant="light">
+                      <Badge key={b} color="danger" variant="light">
                         {b}
                       </Badge>
                     ))}
@@ -93,7 +93,7 @@ export function ItemView({ id }: { id: number }): ReactElement {
                       <Anchor href={href.entity(e.entity_id)} fw={500}>
                         {e.name}
                       </Anchor>
-                      <Badge size="xs" variant="light" color={e.kind === "person" ? "teal" : "indigo"}>
+                      <Badge size="xs" variant="light" color={e.kind === "person" ? "ok" : "read"}>
                         {e.kind}
                       </Badge>
                       <Text size="sm" c="dimmed">
@@ -149,7 +149,7 @@ function CvPick({ item, onChange }: { item: ItemDetail; onChange: () => void }):
       <Group justify="space-between" mb="xs">
         <Title order={4}>CV to send</Title>
         {picked && (
-          <Button size="xs" variant="default" component="a" href={`/api/cvs/${picked.id}/pdf`} leftSection={<IconDownload size={14} />}>
+          <Button size="xs" variant="default" component="a" href={`/api/cvs/${picked.id}/pdf`} leftSection={<DownloadIcon size={14} />}>
             {picked.filename}
           </Button>
         )}
@@ -173,12 +173,12 @@ function CvPick({ item, onChange }: { item: ItemDetail; onChange: () => void }):
         <Stack gap={4} mt="sm">
           {choice.ranked.map((r) => (
             <Text key={r.cv_id} size="sm">
-              <Badge size="xs" variant="light" color={r.cv_id === choice.cv_id ? "teal" : "gray"} mr={6}>
+              <Badge size="xs" variant="light" color={r.cv_id === choice.cv_id ? "ok" : "idle"} mr={6}>
                 {r.total === null ? "n/a" : r.total.toFixed(0)}
               </Badge>
               {r.name}
               {!r.in_listing_language && choice.listing_language && (
-                <Text span c="orange" size="xs">
+                <Text span c="warn" size="xs">
                   {" "}
                   not in {choice.listing_language}
                 </Text>
@@ -216,7 +216,7 @@ function Actions({ item, onArchived }: { item: ItemDetail; onArchived: () => voi
       <Group justify="flex-end">
         <Group gap="xs">
           <Tooltip label={item.archived_at ? "Back to the report" : "Hides it from the report; later searches skip it"}>
-            <Button variant="subtle" color="gray" leftSection={item.archived_at ? <IconArchiveOff size={16} /> : <IconArchive size={16} />} loading={archive.isPending} onClick={() => archive.mutate()}>
+            <Button variant="subtle" color="idle" leftSection={item.archived_at ? <ArchiveRestoreIcon size={16} /> : <ArchiveIcon size={16} />} loading={archive.isPending} onClick={() => archive.mutate()}>
               {item.archived_at ? "Restore" : "Archive"}
             </Button>
           </Tooltip>
@@ -232,7 +232,7 @@ function Actions({ item, onArchived }: { item: ItemDetail; onArchived: () => voi
           )}
           {item.kind !== "company" && (
             <Button
-              leftSection={<IconMail size={16} />}
+              leftSection={<MailIcon size={16} />}
               loading={start.isPending && start.variables === "letters"}
               onClick={() => start.mutate("letters")}
             >
@@ -243,7 +243,7 @@ function Actions({ item, onArchived }: { item: ItemDetail; onArchived: () => voi
             <Tooltip label="Fills the application form in a Chrome window; you review it and click Submit there">
               <Button
                 variant="default"
-                leftSection={<IconForms size={16} />}
+                leftSection={<FormInputIcon size={16} />}
                   loading={start.isPending && start.variables === "apply"}
                 onClick={() => start.mutate("apply")}
               >

@@ -1,5 +1,5 @@
 import { Anchor, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
-import { IconBrandLinkedin } from "@tabler/icons-react";
+import { ContactRoundIcon } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, type ItemDetail, type KeyPerson } from "../../api";
@@ -49,7 +49,7 @@ function Person({ item, person, onChange }: { item: ItemDetail; person: KeyPerso
         {person.linkedin && (
           <Anchor href={person.linkedin} target="_blank" rel="noreferrer" size="sm">
             <Group gap={4}>
-              <IconBrandLinkedin size={14} />
+              <ContactRoundIcon size={14} />
               profile
             </Group>
           </Anchor>
@@ -60,7 +60,7 @@ function Person({ item, person, onChange }: { item: ItemDetail; person: KeyPerso
           </Anchor>
         )}
         {person.linkedin && !editing && (
-          <Button size="compact-xs" variant="subtle" color="gray" onClick={() => setEditing(true)}>
+          <Button size="compact-xs" variant="subtle" color="idle" onClick={() => setEditing(true)}>
             Change
           </Button>
         )}

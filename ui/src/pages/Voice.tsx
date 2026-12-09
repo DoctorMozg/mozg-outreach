@@ -1,6 +1,6 @@
 import { ActionIcon, Badge, Button, Card, Grid, Group, Stack, Tabs, Text, Textarea, Title, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconPlus, IconTrash, IconWand } from "@tabler/icons-react";
+import { PlusIcon, Trash2Icon, WandSparklesIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 import { call, get, type Channel, type Sample, type VoiceProfile } from "../api";
@@ -65,7 +65,7 @@ function Samples({ channel }: { channel: Channel }): ReactElement {
     <Card>
       <Group gap="sm" mb="md">
         <Title order={4}>Samples</Title>
-        <Badge variant="light" color={count >= MIN_SAMPLES ? "teal" : "yellow"}>
+        <Badge variant="light" color={count >= MIN_SAMPLES ? "ok" : "warn"}>
           {count} of at least {MIN_SAMPLES}
         </Badge>
       </Group>
@@ -79,14 +79,14 @@ function Samples({ channel }: { channel: Channel }): ReactElement {
               <Group gap={4} wrap="nowrap">
                 {s.held_out && (
                   <Tooltip label="Kept aside to check the profile, not used to build it">
-                    <Badge size="xs" variant="outline" color="gray">
+                    <Badge size="xs" variant="outline" color="idle">
                       held out
                     </Badge>
                   </Tooltip>
                 )}
                 <Tooltip label="Remove">
-                  <ActionIcon variant="subtle" color="red" onClick={() => remove.mutate(s.id)} aria-label="Remove sample">
-                    <IconTrash size={16} />
+                  <ActionIcon variant="subtle" color="danger" onClick={() => remove.mutate(s.id)} aria-label="Remove sample">
+                    <Trash2Icon size={16} />
                   </ActionIcon>
                 </Tooltip>
               </Group>
@@ -95,7 +95,7 @@ function Samples({ channel }: { channel: Channel }): ReactElement {
         ))}
         <Textarea autosize minRows={4} maxRows={14} value={text} onChange={(e) => setText(e.currentTarget.value)} placeholder="Paste one message you wrote" />
         <Group>
-          <Button variant="light" leftSection={<IconPlus size={16} />} disabled={text.trim().length < 20} loading={add.isPending} onClick={() => add.mutate()}>
+          <Button variant="light" leftSection={<PlusIcon size={16} />} disabled={text.trim().length < 20} loading={add.isPending} onClick={() => add.mutate()}>
             Add sample
           </Button>
         </Group>
@@ -121,14 +121,14 @@ function Profile({ channel }: { channel: Channel }): ReactElement {
       }),
     onSuccess: (built) => {
       client.setQueryData(key, built);
-      notifications.show({ color: "teal", message: "Voice profile built" });
+      notifications.show({ color: "ok", message: "Voice profile built" });
     },
   });
   return (
     <Card style={{ position: "sticky", top: 72 }}>
       <Group justify="space-between" mb="md">
         <Title order={4}>Profile</Title>
-        <Button leftSection={<IconWand size={16} />} loading={build.isPending} onClick={() => build.mutate()}>
+        <Button leftSection={<WandSparklesIcon size={16} />} loading={build.isPending} onClick={() => build.mutate()}>
           {profile.data?.profile ? "Rebuild" : "Build"}
         </Button>
       </Group>
@@ -149,7 +149,7 @@ function Profile({ channel }: { channel: Channel }): ReactElement {
             </Text>
           </Card>
         ) : (
-          <Empty icon={<IconWand size={32} />} title="No profile yet">
+          <Empty icon={<WandSparklesIcon size={32} />} title="No profile yet">
             Add samples, then build it.
           </Empty>
         )}

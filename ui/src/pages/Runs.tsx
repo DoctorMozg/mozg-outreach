@@ -1,6 +1,6 @@
 import { Accordion, Alert, Button, Card, Group, Stack, Table, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconAlertCircle, IconHistory, IconPlayerPlay } from "@tabler/icons-react";
+import { CircleAlertIcon, HistoryIcon, PlayIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, get, type Json, type Project, type Run } from "../api";
@@ -22,7 +22,7 @@ export function Runs({ project, blocker }: { project: Project; blocker: string |
     mutationFn: () => call<Run>("POST", `/api/projects/${project.id}/runs`, { options }),
     onSuccess: (run) => {
       void client.invalidateQueries({ queryKey: ["runs", project.id] });
-      notifications.show({ color: "indigo", message: `Search run ${run.id} started` });
+      notifications.show({ color: "read", message: `Search run ${run.id} started` });
       window.location.hash = href.run(run.id);
     },
   });
@@ -37,12 +37,12 @@ export function Runs({ project, blocker }: { project: Project; blocker: string |
               The run plans a strategy and waits for your approval before it searches anything.
             </Text>
           </div>
-          <Button leftSection={<IconPlayerPlay size={16} />} disabled={Boolean(blocker)} loading={start.isPending} onClick={() => start.mutate()}>
+          <Button leftSection={<PlayIcon size={16} />} disabled={Boolean(blocker)} loading={start.isPending} onClick={() => start.mutate()}>
             Start
           </Button>
         </Group>
         {blocker && (
-          <Alert variant="light" color="yellow" icon={<IconAlertCircle size={18} />} mb="sm">
+          <Alert variant="light" color="warn" icon={<CircleAlertIcon size={18} />} mb="sm">
             {blocker.charAt(0).toUpperCase() + blocker.slice(1)}.
           </Alert>
         )}
@@ -64,7 +64,7 @@ export function Runs({ project, blocker }: { project: Project; blocker: string |
           Runs
         </Title>
         {runs.data?.length === 0 ? (
-          <Empty icon={<IconHistory size={32} />} title="No runs yet" />
+          <Empty icon={<HistoryIcon size={32} />} title="No runs yet" />
         ) : (
           <Table.ScrollContainer minWidth={640}>
             <Table highlightOnHover verticalSpacing="sm">

@@ -1,10 +1,14 @@
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
+import "./brand/fonts.css";
+import "./brand/tokens.css";
+import "./brand/mantine.css";
 import "./app.css";
-import { MantineProvider } from "@mantine/core";
+import { MantineProvider, useComputedColorScheme } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type ReactElement, StrictMode } from "react";
+import { type ReactElement, StrictMode, useLayoutEffect } from "react";
+import { LucideProvider } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import { Shell } from "./components/Shell";
 import { ItemView } from "./pages/ItemView";
@@ -43,7 +47,17 @@ function Page({ route }: { route: Route }): ReactElement {
   }
 }
 
+/** Mirrors Mantine's colour scheme onto the SGON theme attribute that tokens.css keys on. */
+function useBrandTheme(): void {
+  const scheme = useComputedColorScheme("light");
+  // A layout effect, so children's passive effects (the graph reads colours) see the new theme.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = scheme === "dark" ? "enamel" : "paper";
+  }, [scheme]);
+}
+
 function App(): ReactElement {
+  useBrandTheme();
   const route = useRoute();
   return (
     <Shell route={route}>
@@ -55,9 +69,12 @@ function App(): ReactElement {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="auto">
-      <Notifications position="top-right" />
+      <Notifications position="top-right" transitionDuration={180} />
       <QueryClientProvider client={client}>
-        <App />
+        {/* Lucide at stroke 1.75 (BRANDBOOK 8); square caps and mitred joins come from app.css. */}
+        <LucideProvider strokeWidth={1.75}>
+          <App />
+        </LucideProvider>
       </QueryClientProvider>
     </MantineProvider>
   </StrictMode>,

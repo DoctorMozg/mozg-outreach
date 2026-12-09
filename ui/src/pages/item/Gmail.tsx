@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Stack, Text, Tooltip } from "@mantine/core";
-import { IconBrandGmail, IconRefresh } from "@tabler/icons-react";
+import { MailIcon, RefreshCwIcon } from "lucide-react";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
@@ -19,7 +19,7 @@ export function GmailDraft({ draft, guessed, thread, onSaved }: { draft: Draft; 
     mutationFn: () => call<MailThread>("POST", `/api/drafts/${draft.id}/gmail${guessed ? "?confirm=true" : ""}`),
     onSuccess: (pushed) => {
       setConfirming(false);
-      for (const warning of pushed.warnings ?? []) notifications.show({ color: "yellow", message: warning, autoClose: false });
+      for (const warning of pushed.warnings ?? []) notifications.show({ color: "warn", message: warning, autoClose: false });
       onSaved();
     },
   });
@@ -28,18 +28,18 @@ export function GmailDraft({ draft, guessed, thread, onSaved }: { draft: Draft; 
     const outcome = thread.bounced_at ? "bounced" : thread.replied_at ? "replied" : null;
     return (
       <Group gap={4}>
-        <Badge variant="light" color="blue" leftSection={<IconBrandGmail size={12} />}>
+        <Badge variant="light" color="read" leftSection={<MailIcon size={12} />}>
           Sent {new Date(thread.sent_at).toLocaleDateString()}
         </Badge>
         {thread.edited !== null && (
           <Tooltip label="Share of the draft's words you changed before sending. Small numbers mean the drafts are close to how you write.">
-            <Badge variant="light" color={thread.edited > 0.3 ? "orange" : "gray"}>
+            <Badge variant="light" color={thread.edited > 0.3 ? "warn" : "idle"}>
               {Math.round(thread.edited * 100)}% edited
             </Badge>
           </Tooltip>
         )}
         {outcome && (
-          <Badge variant="light" color={outcome === "bounced" ? "red" : "teal"}>
+          <Badge variant="light" color={outcome === "bounced" ? "danger" : "ok"}>
             {interactionLabel(outcome)}
           </Badge>
         )}
@@ -49,7 +49,7 @@ export function GmailDraft({ draft, guessed, thread, onSaved }: { draft: Draft; 
   if (thread?.draft_id === draft.id) {
     return (
       <Tooltip label={`Send it from ${gmail}; the lead is marked sent within five minutes.`} multiline maw={300}>
-        <Badge variant="light" color="gray" leftSection={<IconBrandGmail size={12} />}>
+        <Badge variant="light" color="idle" leftSection={<MailIcon size={12} />}>
           v{draft.version} in Gmail Drafts
         </Badge>
       </Tooltip>
@@ -66,14 +66,14 @@ export function GmailDraft({ draft, guessed, thread, onSaved }: { draft: Draft; 
   if (confirming) {
     return (
       <Stack gap={4} align="flex-end">
-        <Text size="xs" c="orange" ta="right" maw={320}>
+        <Text size="xs" c="warn" ta="right" maw={320}>
           The address is a guess and may bounce, which hurts your mailbox's reputation. At most three guesses a day go to Gmail.
         </Text>
         <Group gap={4}>
-          <Button size="xs" variant="subtle" color="gray" onClick={() => setConfirming(false)}>
+          <Button size="xs" variant="subtle" color="idle" onClick={() => setConfirming(false)}>
             Cancel
           </Button>
-          <Button size="xs" color="orange" leftSection={<IconBrandGmail size={14} />} loading={push.isPending} onClick={() => push.mutate()}>
+          <Button size="xs" color="warn" leftSection={<MailIcon size={14} />} loading={push.isPending} onClick={() => push.mutate()}>
             I checked it, put it in
           </Button>
         </Group>
@@ -84,7 +84,7 @@ export function GmailDraft({ draft, guessed, thread, onSaved }: { draft: Draft; 
   return (
     <Stack gap={4} align="flex-end">
       <Tooltip label={tip} multiline maw={320}>
-        <Button size="xs" variant="light" leftSection={<IconBrandGmail size={14} />} loading={push.isPending} onClick={() => (guessed ? setConfirming(true) : push.mutate())}>
+        <Button size="xs" variant="light" leftSection={<MailIcon size={14} />} loading={push.isPending} onClick={() => (guessed ? setConfirming(true) : push.mutate())}>
           {thread ? `Put v${draft.version} in Gmail instead` : "Put in Gmail drafts"}
         </Button>
       </Tooltip>
@@ -100,7 +100,7 @@ export function CheckGmail({ onSaved }: { onSaved: () => void }): ReactElement |
   const found = check.data;
   return (
     <Group gap="xs" mb="md">
-      <Button size="xs" variant="default" leftSection={<IconRefresh size={14} />} loading={check.isPending} onClick={() => check.mutate()}>
+      <Button size="xs" variant="default" leftSection={<RefreshCwIcon size={14} />} loading={check.isPending} onClick={() => check.mutate()}>
         Check Gmail now
       </Button>
       {found && (

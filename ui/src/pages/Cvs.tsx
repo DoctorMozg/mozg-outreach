@@ -1,5 +1,5 @@
 import { Alert, Anchor, Badge, Button, Card, FileInput, Group, List, Select, SimpleGrid, Stack, TagsInput, Text, TextInput, Title } from "@mantine/core";
-import { IconDownload, IconFileCv, IconTrash, IconUpload, IconWand } from "@tabler/icons-react";
+import { DownloadIcon, FileUserIcon, Trash2Icon, UploadIcon, WandSparklesIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, type Cv, type CvSummary, type CvUpload, get, upload } from "../api";
@@ -21,7 +21,7 @@ export function Cvs(): ReactElement {
       <UploadCard count={cvs.data?.length ?? 0} />
       <ErrorBox error={cvs.error} />
       {cvs.data?.length === 0 ? (
-        <Empty icon={<IconFileCv size={32} />} title="No CVs yet">
+        <Empty icon={<FileUserIcon size={32} />} title="No CVs yet">
           Upload a PDF exported from your editor. Without one, letters use the CV text in the project brief.
         </Empty>
       ) : (
@@ -52,7 +52,7 @@ function UploadCard({ count }: { count: number }): ReactElement {
       <Group align="flex-end" gap="sm">
         <FileInput w={300} label="PDF, up to 2.5 MB" placeholder="Choose a CV" accept="application/pdf" value={file} onChange={setFile} clearable />
         <TextInput w={260} label="Name" placeholder="Backend, English" value={name} onChange={(e) => setName(e.currentTarget.value)} />
-        <Button leftSection={<IconUpload size={16} />} disabled={!file || !name.trim() || count >= 8} loading={send.isPending} onClick={() => send.mutate()}>
+        <Button leftSection={<UploadIcon size={16} />} disabled={!file || !name.trim() || count >= 8} loading={send.isPending} onClick={() => send.mutate()}>
           Upload and profile
         </Button>
       </Group>
@@ -60,7 +60,7 @@ function UploadCard({ count }: { count: number }): ReactElement {
         Profiling is one AI call. At most 8 CVs.
       </Text>
       {send.data && send.data.concerns.length > 0 && (
-        <Alert color="yellow" variant="light" mt="sm" title={`Uploaded ${send.data.cv.name}`}>
+        <Alert color="warn" variant="light" mt="sm" title={`Uploaded ${send.data.cv.name}`}>
           <List size="sm">
             {send.data.concerns.map((c, n) => (
               <List.Item key={n}>{c}</List.Item>
@@ -87,20 +87,20 @@ function CvCard({ cv }: { cv: Cv }): ReactElement {
         <Group gap="xs">
           <Title order={4}>{cv.name}</Title>
           {s && (
-            <Badge variant="light" color="indigo">
+            <Badge variant="light" color="read">
               {s.language}
             </Badge>
           )}
         </Group>
         <Group gap="xs" wrap="nowrap">
-          <Button size="xs" variant="default" component="a" href={`/api/cvs/${cv.id}/pdf`} leftSection={<IconDownload size={14} />}>
+          <Button size="xs" variant="default" component="a" href={`/api/cvs/${cv.id}/pdf`} leftSection={<DownloadIcon size={14} />}>
             {cv.filename}
           </Button>
           <Button
             size="xs"
             variant={armed ? "filled" : "subtle"}
-            color="red"
-            leftSection={<IconTrash size={14} />}
+            color="danger"
+            leftSection={<Trash2Icon size={14} />}
             loading={remove.isPending}
             onClick={() => (armed ? remove.mutate() : setArmed(true))}
             onBlur={() => setArmed(false)}
@@ -130,7 +130,7 @@ function CvCard({ cv }: { cv: Cv }): ReactElement {
           <Text size="sm" c="dimmed">
             Not profiled yet, so it can't be picked.
           </Text>
-          <Button size="xs" variant="light" leftSection={<IconWand size={14} />} loading={profile.isPending} onClick={() => profile.mutate()}>
+          <Button size="xs" variant="light" leftSection={<WandSparklesIcon size={14} />} loading={profile.isPending} onClick={() => profile.mutate()}>
             Profile it
           </Button>
         </Group>
@@ -148,7 +148,7 @@ function Tags({ label, values }: { label: string; values: string[] }): ReactElem
         {label}
       </Text>
       {values.map((v) => (
-        <Badge key={v} size="sm" variant="outline" color="gray">
+        <Badge key={v} size="sm" variant="outline" color="idle">
           {v}
         </Badge>
       ))}

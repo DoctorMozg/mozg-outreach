@@ -22,7 +22,7 @@ export function Settings(): ReactElement {
     mutationFn: (body: UserSettings) => call<UserSettings>("PUT", "/api/settings", body),
     onSuccess: (data) => {
       client.setQueryData(["settings"], data);
-      notifications.show({ color: "teal", message: "Settings saved" });
+      notifications.show({ color: "ok", message: "Settings saved" });
     },
   });
   const on = minScore !== null;

@@ -82,7 +82,7 @@ export function NoteButton({ label, text, icon, loading, onStart, disabled, vari
             {text.footer}
           </Text>
           <Group justify="flex-end" gap="xs">
-            <Button size="xs" variant="subtle" color="gray" onClick={cancel}>
+            <Button size="xs" variant="subtle" color="idle" onClick={cancel}>
               Cancel
             </Button>
             <Button size="xs" leftSection={icon} loading={loading} onClick={() => void start()}>

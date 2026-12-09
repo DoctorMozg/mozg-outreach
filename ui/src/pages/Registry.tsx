@@ -1,5 +1,5 @@
 import { Anchor, Badge, Button, Card, Group, SegmentedControl, Stack, Table, Text, TextInput, Title } from "@mantine/core";
-import { IconBuilding, IconSearch, IconUser, IconWorldSearch } from "@tabler/icons-react";
+import { BuildingIcon, GlobeIcon, SearchIcon, UserIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, type Entity, type EntityDetail, get, type Graph, type MergeSuggestion, type Run } from "../api";
@@ -10,7 +10,7 @@ import { href } from "../router";
 
 function KindBadge({ kind }: { kind: Entity["kind"] }): ReactElement {
   return (
-    <Badge size="sm" variant="light" color={kind === "person" ? "teal" : "indigo"} leftSection={kind === "person" ? <IconUser size={12} /> : <IconBuilding size={12} />}>
+    <Badge size="sm" variant="light" color={kind === "person" ? "ok" : "read"} leftSection={kind === "person" ? <UserIcon size={12} /> : <BuildingIcon size={12} />}>
       {kind}
     </Badge>
   );
@@ -76,7 +76,7 @@ function EntityList(): ReactElement {
   return (
     <Card>
       <Group mb="md" gap="sm">
-        <TextInput placeholder="Search names" leftSection={<IconSearch size={14} />} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={260} />
+        <TextInput placeholder="Search names" leftSection={<SearchIcon size={14} />} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={260} />
         <SegmentedControl
           value={kind}
           onChange={setKind}
@@ -97,7 +97,7 @@ function EntityList(): ReactElement {
       </Group>
       <ErrorBox error={entities.error} />
       {entities.data?.length === 0 ? (
-        <Empty icon={<IconUser size={32} />} title="Nobody here yet">
+        <Empty icon={<UserIcon size={32} />} title="Nobody here yet">
           Enrich a lead and the people and companies it finds land here.
         </Empty>
       ) : (
@@ -137,7 +137,7 @@ function Merges(): ReactElement | null {
   });
   if (!suggestions.data?.length) return null;
   return (
-    <Card style={{ borderColor: "var(--mantine-color-yellow-filled)" }}>
+    <Card className="your-turn">
       <Title order={4} mb={4}>
         Possible duplicates
       </Title>
@@ -154,7 +154,7 @@ function Merges(): ReactElement | null {
               </Text>
             </Text>
             <Group gap="xs" wrap="nowrap">
-              <Button size="xs" loading={decide.isPending && decide.variables.id === s.id && decide.variables.accept} onClick={() => decide.mutate({ id: s.id, accept: true })}>
+              <Button size="xs" variant="outline" loading={decide.isPending && decide.variables.id === s.id && decide.variables.accept} onClick={() => decide.mutate({ id: s.id, accept: true })}>
                 Merge
               </Button>
               <Button
@@ -250,7 +250,7 @@ export function EntityView({ id }: { id: number }): ReactElement {
           <NoteButton
             label="Search again"
             text={RESEARCH_NOTE}
-            icon={<IconWorldSearch size={14} />}
+            icon={<GlobeIcon size={14} />}
             loading={research.isPending}
             disabled={e.research_run !== null}
             onStart={(note) => research.mutateAsync(note)}
@@ -306,7 +306,7 @@ export function EntityView({ id }: { id: number }): ReactElement {
           ))}
           {e.leads.map((l) => (
             <Text key={`lead-${l.item_id}`} size="sm">
-              <Badge size="xs" variant="light" color="orange" mr={6}>
+              <Badge size="xs" variant="light" color="warn" mr={6}>
                 lead
               </Badge>
               <Anchor href={href.item(l.item_id)}>{l.title}</Anchor>{" "}
@@ -328,7 +328,7 @@ export function EntityView({ id }: { id: number }): ReactElement {
           {e.sightings.map((s, n) => (
             <div key={n}>
               <Group gap={6} wrap="nowrap">
-                <Badge size="xs" variant="outline" color="gray">
+                <Badge size="xs" variant="outline" color="idle">
                   {s.source_kind.replaceAll("_", " ")}
                 </Badge>
                 <Anchor href={s.source_url} target="_blank" rel="noreferrer noopener" size="sm" style={{ wordBreak: "break-all" }}>

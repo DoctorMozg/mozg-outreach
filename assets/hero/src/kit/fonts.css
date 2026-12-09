@@ -1,0 +1,16 @@
+/* Self-hosted SGON faces (SIL OFL), Latin subsets, copied from sgon-brand/css/fonts.css. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  src: url("fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Readex Pro";
+  font-style: normal;
+  font-weight: 160 700;
+  font-display: block;
+  src: url("fonts/readex-pro-latin-wght-normal.woff2") format("woff2-variations");
+}

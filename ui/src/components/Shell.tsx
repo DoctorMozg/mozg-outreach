@@ -7,13 +7,12 @@ import {
   Group,
   NavLink,
   ScrollArea,
-  Text,
   Tooltip,
   useComputedColorScheme,
   useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconAddressBook, IconFeather, IconFileCv, IconMoon, IconPlus, IconRadar2, IconSettings, IconSun } from "@tabler/icons-react";
+import { BookUserIcon, FeatherIcon, FileUserIcon, MoonIcon, PlusIcon, SettingsIcon, SunIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement, ReactNode } from "react";
 import { get, type Project } from "../api";
@@ -29,20 +28,28 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
   return (
     <AppShell header={{ height: 56 }} navbar={{ width: 270, breakpoint: "sm", collapsed: { mobile: !navOpen } }} padding="lg">
-      <AppShell.Header>
+      <AppShell.Header className="app-band" data-theme="enamel">
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            <Burger opened={navOpen} onClick={nav.toggle} hiddenFrom="sm" size="sm" aria-label="Menu" />
-            <a href={href.projects()} className="brand">
-              <IconRadar2 size={24} color="var(--mantine-primary-color-filled)" />
-              <Text fw={700} size="lg">
-                mozg outreach
-              </Text>
+            <Burger opened={navOpen} onClick={nav.toggle} hiddenFrom="sm" size="sm" color="var(--ink)" aria-label="Menu" />
+            <a href={href.projects()} className="lockup" aria-label="mozg-outreach, by SGON.AI">
+              {/* A drafting registration mark with the found lead in gold at its centre. */}
+              <svg className="lockup__mark" viewBox="0 0 64 64" aria-hidden>
+                <g fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="square" strokeLinejoin="miter">
+                  <rect x={14} y={14} width={36} height={36} />
+                  <path d="M32 2v10M32 52v10M2 32h10M52 32h10" />
+                </g>
+                <rect x={27} y={27} width={10} height={10} fill="var(--signal)" />
+              </svg>
+              <span className="lockup__name">mozg-outreach</span>
+              <span className="label" aria-hidden>
+                by SGON.AI
+              </span>
             </a>
           </Group>
           <Group gap="sm" wrap="nowrap">
             <Tooltip label="Every letter stays a draft. Nothing is ever sent.">
-              <Badge variant="light" color="gray" visibleFrom="xs">
+              <Badge variant="outline" color="idle" visibleFrom="xs">
                 drafts only
               </Badge>
             </Tooltip>
@@ -51,15 +58,13 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="sm">
+      <AppShell.Navbar p="sm" className="app-rail" data-theme="enamel">
         <AppShell.Section>
           <Group justify="space-between" px="xs" mb={4}>
-            <Text size="xs" fw={700} c="dimmed" tt="uppercase">
-              Projects
-            </Text>
+            <span className="label">Projects</span>
             <Tooltip label="New project">
               <ActionIcon variant="subtle" size="sm" onClick={create.open} aria-label="New project">
-                <IconPlus size={16} />
+                <PlusIcon size={16} />
               </ActionIcon>
             </Tooltip>
           </Group>
@@ -76,22 +81,22 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             />
           ))}
           {projects.data?.length === 0 && (
-            <Button variant="light" fullWidth leftSection={<IconPlus size={16} />} onClick={create.open}>
+            <Button variant="default" fullWidth leftSection={<PlusIcon size={16} />} onClick={create.open}>
               New project
             </Button>
           )}
         </AppShell.Section>
-        <AppShell.Section pt="sm" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
+        <AppShell.Section pt="sm" style={{ borderTop: "1px solid var(--rule)" }}>
           <NavLink
             href={href.registry()}
             label="People and companies"
-            leftSection={<IconAddressBook size={18} />}
+            leftSection={<BookUserIcon size={18} />}
             active={route.page === "registry" || route.page === "entity"}
             onClick={nav.close}
           />
-          <NavLink href={href.cvs()} label="Your CVs" leftSection={<IconFileCv size={18} />} active={route.page === "cvs"} onClick={nav.close} />
-          <NavLink href={href.voice()} label="Your voice" leftSection={<IconFeather size={18} />} active={route.page === "voice"} onClick={nav.close} />
-          <NavLink href={href.settings()} label="Settings" leftSection={<IconSettings size={18} />} active={route.page === "settings"} onClick={nav.close} />
+          <NavLink href={href.cvs()} label="Your CVs" leftSection={<FileUserIcon size={18} />} active={route.page === "cvs"} onClick={nav.close} />
+          <NavLink href={href.voice()} label="Your voice" leftSection={<FeatherIcon size={18} />} active={route.page === "voice"} onClick={nav.close} />
+          <NavLink href={href.settings()} label="Settings" leftSection={<SettingsIcon size={18} />} active={route.page === "settings"} onClick={nav.close} />
         </AppShell.Section>
       </AppShell.Navbar>
 
@@ -108,7 +113,7 @@ function SchemeToggle(): ReactElement {
   return (
     <Tooltip label={dark ? "Light theme" : "Dark theme"}>
       <ActionIcon variant="default" size="lg" onClick={() => setColorScheme(dark ? "light" : "dark")} aria-label="Toggle color scheme">
-        {dark ? <IconSun size={18} /> : <IconMoon size={18} />}
+        {dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
       </ActionIcon>
     </Tooltip>
   );

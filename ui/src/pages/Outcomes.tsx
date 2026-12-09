@@ -1,5 +1,5 @@
 import { Alert, Badge, Stack, Table, Text } from "@mantine/core";
-import { IconChartBar } from "@tabler/icons-react";
+import { ChartColumnIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { get, type OutcomeRow, type Outcomes as OutcomesData, type Project } from "../api";
@@ -21,14 +21,14 @@ export function Outcomes({ project }: { project: Project }): ReactElement {
   if (!data) return <ErrorBox error={outcomes.error} />;
   if (data.sent === 0) {
     return (
-      <Empty icon={<IconChartBar size={28} />} title="Nothing sent yet">
+      <Empty icon={<ChartColumnIcon size={28} />} title="Nothing sent yet">
         Letters you send from Gmail Drafts show up here with their replies.
       </Empty>
     );
   }
   return (
     <Stack>
-      <Alert variant="light" color="gray">
+      <Alert variant="light" color="idle">
         {data.sent} letters sent from Gmail. The range is where the true reply rate likely sits ({percent(data.level)} likely); while ranges overlap, no angle has shown it is better.
       </Alert>
       {GROUPS.map(({ group, title }) => (
@@ -48,7 +48,7 @@ export function Outcomes({ project }: { project: Project }): ReactElement {
               .map((r) => (
                 <Table.Tr key={r.name}>
                   <Table.Td>
-                    <Badge variant="light" color="gray">
+                    <Badge variant="light" color="idle">
                       {r.name.replace("_", " ")}
                     </Badge>
                   </Table.Td>

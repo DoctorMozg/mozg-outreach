@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Card, Fieldset, FileInput, Group, Image, NumberInput, Select, Stack, Switch, Text, Textarea, TextInput, Tooltip } from "@mantine/core";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { type ReactElement, useEffect, useState } from "react";
 import type { Json } from "../api";
 
@@ -110,8 +110,8 @@ function ObjectFields({ schema, root, value, onChange }: ObjectProps): ReactElem
                   <Card key={index} padding="sm" bg="var(--mantine-color-default-hover)">
                     <Group justify="flex-end" mb={-8}>
                       <Tooltip label="Remove">
-                        <ActionIcon variant="subtle" color="red" onClick={() => set(rows.filter((_, i) => i !== index))} aria-label="Remove">
-                          <IconTrash size={16} />
+                        <ActionIcon variant="subtle" color="danger" onClick={() => set(rows.filter((_, i) => i !== index))} aria-label="Remove">
+                          <Trash2Icon size={16} />
                         </ActionIcon>
                       </Tooltip>
                     </Group>
@@ -119,7 +119,7 @@ function ObjectFields({ schema, root, value, onChange }: ObjectProps): ReactElem
                   </Card>
                 ))}
                 <Group>
-                  <Button variant="light" size="xs" leftSection={<IconPlus size={14} />} onClick={() => set([...rows, {}])}>
+                  <Button variant="light" size="xs" leftSection={<PlusIcon size={14} />} onClick={() => set([...rows, {}])}>
                     Add {label.toLowerCase().replace(/s$/, "")}
                   </Button>
                 </Group>
@@ -205,8 +205,8 @@ function ImageInput({ label, description, value, onChange }: ImageProps): ReactE
       <FileInput label={label} description={description} accept="image/jpeg,image/png,image/webp" placeholder={value ? "Replace" : "Choose an image"} value={null} onChange={pick} maw={260} />
       {value && (
         <Tooltip label="Remove">
-          <ActionIcon variant="subtle" color="red" onClick={() => onChange(null)} aria-label={`Remove ${label.toLowerCase()}`}>
-            <IconTrash size={16} />
+          <ActionIcon variant="subtle" color="danger" onClick={() => onChange(null)} aria-label={`Remove ${label.toLowerCase()}`}>
+            <Trash2Icon size={16} />
           </ActionIcon>
         </Tooltip>
       )}

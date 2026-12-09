@@ -1,6 +1,6 @@
 import { Alert, Button, Group, List, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconCopy } from "@tabler/icons-react";
+import { CopyIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, type DuplicateGroup, get, type Project } from "../api";
@@ -18,7 +18,7 @@ export function Duplicates({ project }: { project: Project }): ReactElement | nu
     mutationFn: () => call<DuplicateGroup[]>("POST", `/api/projects/${project.id}/duplicates/merge`),
     onSuccess: (merged) => {
       setConfirming(false);
-      notifications.show({ color: "teal", message: `Merged ${merged.length} companies saved twice.` });
+      notifications.show({ color: "ok", message: `Merged ${merged.length} companies saved twice.` });
       void client.invalidateQueries({ queryKey: ["duplicates", project.id] });
       void client.invalidateQueries({ queryKey: ["items", project.id] });
     },
@@ -26,7 +26,7 @@ export function Duplicates({ project }: { project: Project }): ReactElement | nu
   const found = groups.data ?? [];
   if (found.length === 0) return null;
   return (
-    <Alert variant="light" color="yellow" icon={<IconCopy size={18} />} title={`${found.length} companies are saved twice`}>
+    <Alert variant="light" color="warn" icon={<CopyIcon size={18} />} title={`${found.length} companies are saved twice`}>
       <List size="sm" spacing={2}>
         {found.map((g) => (
           <List.Item key={g.keep.id}>
@@ -41,7 +41,7 @@ export function Duplicates({ project }: { project: Project }): ReactElement | nu
       <Group mt="sm" gap="xs">
         {confirming ? (
           <>
-            <Button size="xs" color="yellow" loading={merge.isPending} onClick={() => merge.mutate()}>
+            <Button size="xs" color="warn" loading={merge.isPending} onClick={() => merge.mutate()}>
               Merge {found.length} now
             </Button>
             <Button size="xs" variant="default" onClick={() => setConfirming(false)}>
@@ -49,7 +49,7 @@ export function Duplicates({ project }: { project: Project }): ReactElement | nu
             </Button>
           </>
         ) : (
-          <Button size="xs" variant="light" color="yellow" onClick={() => setConfirming(true)}>
+          <Button size="xs" variant="light" color="warn" onClick={() => setConfirming(true)}>
             Merge duplicates
           </Button>
         )}

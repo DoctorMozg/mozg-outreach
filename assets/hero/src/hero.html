@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- README hero banner, 1600x678, rendered by render.sh. -->
+<html lang="en"><head><meta charset="utf-8"><title>mozg-outreach hero</title>
+<link rel="stylesheet" href="kit/fonts.css"><link rel="stylesheet" href="kit/tokens.css">
+<style>
+  html, body { margin: 0; inline-size: 1600px; block-size: 678px; background: var(--bg); overflow: hidden; }
+  body { position: relative; color: var(--ink); font-family: var(--font-body); }
+  .text { position: absolute; inset-inline-start: 96px; inset-block-start: 0; block-size: 100%; inline-size: 600px;
+    display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+  .lockup { display: flex; align-items: center; gap: 18px; }
+  .mark { inline-size: 60px; block-size: 60px; flex: none; }
+  h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 0.74; letter-spacing: -0.03em; }
+  .by { font-family: var(--font-display); font-weight: 600; font-size: 16px; line-height: 1; letter-spacing: 0.08em;
+    font-variation-settings: "wdth" 88; text-transform: uppercase; color: var(--ink-dim); }
+  .rule { inline-size: 96px; block-size: 3px; background: var(--ink); }
+  p { margin: 0; font-size: 28px; line-height: 36px; color: var(--ink-soft); max-inline-size: 22ch; }
+  .art { position: absolute; inset-inline-end: 48px; inset-block-start: 64px; inline-size: 825px; block-size: 550px; }
+  .art img { inline-size: 100%; block-size: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .pin { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    font-family: var(--font-display); font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; font-variation-settings: "wdth" 88; color: var(--ink); white-space: nowrap; }
+  .pin::before { content: ""; inline-size: 8px; block-size: 8px; background: var(--ink); }
+  .pin--signal::before { background: var(--signal); }
+</style></head>
+<body>
+  <div class="text">
+    <div class="lockup" role="img" aria-label="mozg-outreach, by SGON.AI">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+          <rect x="14" y="14" width="36" height="36"/><path d="M32 2v10M32 52v10M2 32h10M52 32h10"/>
+        </g>
+        <rect x="27" y="27" width="10" height="10" fill="var(--signal)"/>
+      </svg>
+      <h1>mozg-outreach</h1>
+    </div>
+    <span class="by">by SGON.AI</span>
+    <div class="rule"></div>
+    <p>Find leads, score them, draft letters in your voice</p>
+  </div>
+  <div class="art">
+    <img src="drawings/mozg-outreach.webp" alt="">
+    <!-- Pins sit beside the drawing's empty callout circles (BRANDBOOK 9.1: callouts carry no words). -->
+    <span class="pin" style="inset-inline-start: 548px; inset-block-start: 66px">Score</span>
+    <span class="pin" style="inset-inline-start: 18px; inset-block-start: 392px">Search</span>
+    <span class="pin pin--signal" style="inset-inline-start: 622px; inset-block-start: 430px">Draft</span>
+  </div>
+</body></html>

@@ -1,5 +1,5 @@
 import { Accordion, Alert, Anchor, Badge, type BadgeProps, Card, Group, List, Text, Tooltip } from "@mantine/core";
-import { IconAlertTriangle, IconExternalLink, IconInfoCircle, IconRefresh, IconSparkles } from "@tabler/icons-react";
+import { ExternalLinkIcon, InfoIcon, RefreshCwIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import type { Activity, ApproachStep, FieldValue, Item, Mode, RunStatus } from "../api";
 import { href } from "../router";
@@ -10,7 +10,7 @@ export function ErrorBox({ error }: { error: unknown }): ReactElement | null {
   // "run 12 is still open": the run it names is one click away.
   const parts = message.split(/(\brun \d+\b)/);
   return (
-    <Alert color="red" variant="light" icon={<IconAlertTriangle size={18} />}>
+    <Alert color="danger" variant="light" icon={<TriangleAlertIcon size={18} />}>
       {parts.map((part, i) => {
         const run = /^run (\d+)$/.exec(part);
         return run ? (
@@ -26,12 +26,12 @@ export function ErrorBox({ error }: { error: unknown }): ReactElement | null {
 }
 
 const STATUS_COLORS: Record<RunStatus, string> = {
-  pending: "gray",
-  running: "blue",
-  awaiting_gate: "yellow",
-  complete: "green",
-  failed: "red",
-  cancelled: "gray",
+  pending: "idle",
+  running: "read",
+  awaiting_gate: "signal",
+  complete: "ok",
+  failed: "danger",
+  cancelled: "idle",
 };
 
 export function Status({ status }: { status: RunStatus }): ReactElement {
@@ -43,8 +43,8 @@ export function Status({ status }: { status: RunStatus }): ReactElement {
 }
 
 export function scoreColor(value: number | null): string {
-  if (value === null) return "gray";
-  return value >= 70 ? "teal" : value >= 45 ? "yellow" : "red";
+  if (value === null) return "idle";
+  return value >= 70 ? "ok" : value >= 45 ? "warn" : "danger";
 }
 
 export function Score({ value, size = "md" }: { value: number | null; size?: BadgeProps["size"] }): ReactElement {
@@ -76,16 +76,16 @@ export function interactionLabel(kind: string): string {
 }
 
 const ACTIVITY_COLORS: Record<string, string> = {
-  sent: "blue",
-  replied: "teal",
-  out_of_office: "yellow",
-  not_now: "orange",
-  opted_out: "red",
-  bounced: "red",
-  called: "grape",
-  met: "grape",
-  declined: "red",
-  refused: "orange",
+  sent: "read",
+  replied: "ok",
+  out_of_office: "warn",
+  not_now: "warn",
+  opted_out: "danger",
+  bounced: "danger",
+  called: "accent",
+  met: "accent",
+  declined: "danger",
+  refused: "warn",
 };
 
 /** Log kinds that take a date: the return from an out-of-office, or when to come back. */
@@ -99,7 +99,7 @@ export function ActivityBadge({ activity, projectId, size = "xs" }: { activity: 
   const label = [when && `${interactionLabel(activity.status ?? "note")} on ${when}`, elsewhere && "logged in another project", activity.note].filter(Boolean).join(" · ");
   return (
     <Tooltip label={label} multiline maw={360}>
-      <Badge size={size} variant={elsewhere ? "outline" : "filled"} color={activity.status ? (ACTIVITY_COLORS[activity.status] ?? "gray") : "gray"}>
+      <Badge size={size} variant={elsewhere ? "outline" : "filled"} color={activity.status ? (ACTIVITY_COLORS[activity.status] ?? "idle") : "idle"}>
         {activity.status ?? "note"}
       </Badge>
     </Tooltip>
@@ -139,7 +139,7 @@ export function StepBadge({ step, size = "xs" }: { step: ApproachStep | null; si
     const tip = step.recycle_on ? `A new sequence, with a new angle or person, may start on ${step.recycle_on}.` : "No new sequence for this company.";
     return (
       <Tooltip label={tip} multiline maw={300}>
-        <Badge size={size} variant="light" color={replan !== null && replan <= 0 ? "violet" : "gray"}>
+        <Badge size={size} variant="light" color={replan !== null && replan <= 0 ? "accent" : "idle"}>
           {label}
           {again}
         </Badge>
@@ -149,14 +149,14 @@ export function StepBadge({ step, size = "xs" }: { step: ApproachStep | null; si
   if (step.state === "paused") {
     return (
       <Tooltip label={`${step.reason ?? "Paused"}; step ${step.step} goes on ${step.resume_on}.`}>
-        <Badge size={size} variant="light" color="yellow">
+        <Badge size={size} variant="light" color="warn">
           paused until {step.resume_on}
         </Badge>
       </Tooltip>
     );
   }
   const days = step.due ? daysUntil(step.due) : null;
-  const color = days === null ? "gray" : days < 0 ? "red" : days === 0 ? "orange" : "blue";
+  const color = days === null ? "idle" : days < 0 ? "danger" : days === 0 ? "warn" : "read";
   const when = days === null ? "not started" : countdown(days);
   const what = [step.channel && STEP_CHANNELS[step.channel], step.reader && `to ${step.reader}`].filter(Boolean).join(" ");
   const due = step.due ? ` (due ${step.due})` : "";
@@ -173,7 +173,7 @@ export function StepBadge({ step, size = "xs" }: { step: ApproachStep | null; si
 /** Marks a lead whose people, contacts and signals were researched; hover shows when. */
 /** Sparkles for a first enrichment, a refresh arrow for running it again, so the two read apart. */
 export function EnrichIcon({ item, size }: { item: Pick<Item, "enriched">; size: number }): ReactElement {
-  return item.enriched ? <IconRefresh size={size} /> : <IconSparkles size={size} />;
+  return item.enriched ? <RefreshCwIcon size={size} /> : <SparklesIcon size={size} />;
 }
 
 export function EnrichedBadge({ item, size = "xs" }: { item: Pick<Item, "enriched" | "enriched_at">; size?: BadgeProps["size"] }): ReactElement | null {
@@ -181,7 +181,7 @@ export function EnrichedBadge({ item, size = "xs" }: { item: Pick<Item, "enriche
   const when = item.enriched_at ? `Enriched on ${new Date(item.enriched_at).toLocaleDateString()}` : "Enriched";
   return (
     <Tooltip label={when}>
-      <Badge size={size} variant="light" color="teal">
+      <Badge size={size} variant="light" color="ok">
         enriched
       </Badge>
     </Tooltip>
@@ -190,7 +190,7 @@ export function EnrichedBadge({ item, size = "xs" }: { item: Pick<Item, "enriche
 
 export function ModeBadge({ mode }: { mode: Mode }): ReactElement {
   return (
-    <Badge size="xs" variant="light" color={mode === "biz" ? "indigo" : "grape"}>
+    <Badge size="xs" variant="light" color={mode === "biz" ? "read" : "accent"}>
       {mode}
     </Badge>
   );
@@ -212,13 +212,13 @@ export function Value({ field }: { field: FieldValue | undefined }): ReactElemen
     <span>
       {field.quote ? <Tooltip label={`"${field.quote}"`}>{text}</Tooltip> : text}
       {guessed && (
-        <Badge size="xs" variant="outline" color="orange" ml={6}>
+        <Badge size="xs" variant="outline" color="warn" ml={6}>
           guessed
         </Badge>
       )}
       {field.source_url && (
         <Anchor href={field.source_url} target="_blank" rel="noreferrer noopener" ml={4} aria-label="Source" style={{ verticalAlign: "-2px" }}>
-          <IconExternalLink size={14} />
+          <ExternalLinkIcon size={14} />
         </Anchor>
       )}
     </span>
@@ -248,7 +248,7 @@ export function Concerns({ items, title = "Notes from the agents" }: { items: st
   if (!items?.length) return null;
   if (items.length <= 4) {
     return (
-      <Alert variant="light" color="yellow" icon={<IconInfoCircle size={18} />} title={title}>
+      <Alert variant="light" color="warn" icon={<InfoIcon size={18} />} title={title}>
         <List size="sm" spacing={4}>
           {items.map((c, n) => (
             <List.Item key={n}>{c}</List.Item>
@@ -261,7 +261,7 @@ export function Concerns({ items, title = "Notes from the agents" }: { items: st
   return (
     <div>
       <Group gap={6} mb={6}>
-        <IconInfoCircle size={16} color="var(--mantine-color-yellow-filled)" />
+        <InfoIcon size={16} color="var(--warn)" />
         <Text size="sm" fw={600}>
           {title} ({items.length})
         </Text>
@@ -274,7 +274,7 @@ export function Concerns({ items, title = "Notes from the agents" }: { items: st
                 <Text size="sm" lineClamp={1}>
                   {group}
                 </Text>
-                <Badge size="sm" variant="light" color="gray">
+                <Badge size="sm" variant="light" color="idle">
                   {notes.length}
                 </Badge>
               </Group>

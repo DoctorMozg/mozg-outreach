@@ -1,18 +1,6 @@
 import { ActionIcon, Alert, Badge, Button, Group, Loader, Menu, Modal, Stack, Tabs, Text, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import {
-  IconAlertCircle,
-  IconChartBar,
-  IconCircleCheck,
-  IconCircleDashed,
-  IconDots,
-  IconFileText,
-  IconHistory,
-  IconListDetails,
-  IconPlugConnected,
-  IconTable,
-  IconTrash,
-} from "@tabler/icons-react";
+import { ChartColumnIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, EllipsisIcon, FileTextIcon, HistoryIcon, ListTreeIcon, PlugZapIcon, TableIcon, Trash2Icon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement, ReactNode } from "react";
 import { call, type FieldSpecVersion, get, type Project as ProjectRow, type Run, type SearchReadiness, type Source } from "../api";
@@ -60,10 +48,10 @@ export function Project({ id, tab }: { id: number; tab: string }): ReactElement 
       </Group>
 
       {blocker && tab !== fixAt && tab !== "runs" && (
-        <Alert variant="light" color="yellow" icon={<IconAlertCircle size={18} />} title="The search can't start yet">
+        <Alert variant="light" color="warn" icon={<CircleAlertIcon size={18} />} title="The search can't start yet">
           <Group justify="space-between">
             <Text size="sm">{capitalize(blocker)}.</Text>
-            <Button size="xs" variant="light" color="yellow" component="a" href={href.project(id, fixAt)}>
+            <Button size="xs" variant="light" color="warn" component="a" href={href.project(id, fixAt)}>
               Go to {fixAt === "brief" ? "the brief" : "Fields"}
             </Button>
           </Group>
@@ -72,35 +60,35 @@ export function Project({ id, tab }: { id: number; tab: string }): ReactElement 
 
       <Tabs value={tab} onChange={(next) => next && (window.location.hash = href.project(id, next))} keepMounted={false}>
         <Tabs.List>
-          <Tabs.Tab value="brief" leftSection={<StepIcon done={Boolean(p.brief)} icon={<IconFileText size={16} />} />}>
+          <Tabs.Tab value="brief" leftSection={<StepIcon done={Boolean(p.brief)} icon={<FileTextIcon size={16} />} />}>
             Brief
           </Tabs.Tab>
           <Tabs.Tab
             value="fields"
-            leftSection={<StepIcon done={accepted} optional={!biz} icon={<IconListDetails size={16} />} />}
+            leftSection={<StepIcon done={accepted} optional={!biz} icon={<ListTreeIcon size={16} />} />}
             rightSection={!biz && !accepted ? <Text size="xs" c="dimmed">optional</Text> : null}
           >
             Fields
           </Tabs.Tab>
           <Tabs.Tab
             value="sources"
-            leftSection={<IconPlugConnected size={16} />}
-            rightSection={<Badge size="xs" variant="light" color="gray">{enabledSources}</Badge>}
+            leftSection={<PlugZapIcon size={16} />}
+            rightSection={<Badge size="xs" variant="light" color="idle">{enabledSources}</Badge>}
           >
             Sources
           </Tabs.Tab>
           <Tabs.Tab
             value="runs"
-            leftSection={openRuns ? <Loader size={14} /> : <IconHistory size={16} />}
-            rightSection={runs.data?.length ? <Badge size="xs" variant="light" color="gray">{runs.data.length}</Badge> : null}
+            leftSection={openRuns ? <Loader size={14} /> : <HistoryIcon size={16} />}
+            rightSection={runs.data?.length ? <Badge size="xs" variant="light" color="idle">{runs.data.length}</Badge> : null}
           >
             Runs
           </Tabs.Tab>
-          <Tabs.Tab value="report" leftSection={<IconTable size={16} />}>
+          <Tabs.Tab value="report" leftSection={<TableIcon size={16} />}>
             Report
           </Tabs.Tab>
           {biz && (
-            <Tabs.Tab value="outcomes" leftSection={<IconChartBar size={16} />}>
+            <Tabs.Tab value="outcomes" leftSection={<ChartColumnIcon size={16} />}>
               Outcomes
             </Tabs.Tab>
           )}
@@ -123,9 +111,9 @@ function capitalize(text: string): string {
 
 /** A setup step's state: done, still needed, or optional. */
 function StepIcon({ done, optional = false, icon }: { done: boolean; optional?: boolean; icon: ReactNode }): ReactElement {
-  if (done) return <IconCircleCheck size={16} color="var(--mantine-color-teal-filled)" />;
+  if (done) return <CircleCheckIcon size={16} color="var(--ok)" />;
   if (optional) return <>{icon}</>;
-  return <IconCircleDashed size={16} color="var(--mantine-color-yellow-filled)" />;
+  return <CircleDashedIcon size={16} color="var(--warn)" />;
 }
 
 function ProjectMenu({ project }: { project: ProjectRow }): ReactElement {
@@ -143,11 +131,11 @@ function ProjectMenu({ project }: { project: ProjectRow }): ReactElement {
       <Menu position="bottom-end" shadow="md">
         <Menu.Target>
           <ActionIcon variant="default" size="lg" aria-label="Project actions">
-            <IconDots size={18} />
+            <EllipsisIcon size={18} />
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={confirm.open}>
+          <Menu.Item color="danger" leftSection={<Trash2Icon size={16} />} onClick={confirm.open}>
             Delete project
           </Menu.Item>
         </Menu.Dropdown>
@@ -162,7 +150,7 @@ function ProjectMenu({ project }: { project: ProjectRow }): ReactElement {
             <Button variant="default" onClick={confirm.close}>
               Cancel
             </Button>
-            <Button color="red" loading={remove.isPending} onClick={() => remove.mutate()}>
+            <Button color="danger" loading={remove.isPending} onClick={() => remove.mutate()}>
               Delete project
             </Button>
           </Group>

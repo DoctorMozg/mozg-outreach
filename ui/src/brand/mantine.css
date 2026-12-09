@@ -1,0 +1,168 @@
+/* Points Mantine's colour variables at SGON roles (tokens.css).
+   A var() resolves where it is declared, so the block repeats on every [data-theme] node:
+   that is what lets an enamel rail inside a paper page re-theme its Mantine children.
+   The doubled attribute selector outranks the variables Mantine injects at runtime. */
+:root[data-theme][data-theme],
+[data-theme] {
+  --mantine-color-body: var(--bg);
+  --mantine-color-text: var(--ink);
+  --mantine-color-bright: var(--ink);
+  --mantine-color-dimmed: var(--ink-dim);
+  --mantine-color-placeholder: var(--ink-dim);
+  --mantine-color-anchor: var(--ink);
+  --mantine-color-error: var(--danger);
+  --mantine-color-default: var(--surface);
+  --mantine-color-default-hover: var(--sunk);
+  --mantine-color-default-color: var(--ink);
+  --mantine-color-default-border: var(--rule);
+
+  /* Structural greys Mantine uses for borders, hovers and muted text, light then dark scheme. */
+  --mantine-color-gray-0: var(--sunk);
+  --mantine-color-gray-1: var(--sunk);
+  --mantine-color-gray-2: var(--rule);
+  --mantine-color-gray-3: var(--rule);
+  --mantine-color-gray-4: var(--rule-strong);
+  --mantine-color-gray-5: var(--edge);
+  --mantine-color-gray-6: var(--ink-dim);
+  --mantine-color-gray-7: var(--ink-soft);
+  --mantine-color-gray-8: var(--ink-soft);
+  --mantine-color-gray-9: var(--ink);
+  --mantine-color-dark-0: var(--ink);
+  --mantine-color-dark-1: var(--ink-soft);
+  --mantine-color-dark-2: var(--ink-dim);
+  --mantine-color-dark-3: var(--ink-dim);
+  --mantine-color-dark-4: var(--rule-strong);
+  --mantine-color-dark-5: var(--rule);
+  --mantine-color-dark-6: var(--surface);
+  --mantine-color-dark-7: var(--bg);
+  --mantine-color-dark-8: var(--bg-alt);
+  --mantine-color-dark-9: var(--sunk);
+
+  /* Primary is the black action: ink on paper, paper on enamel. */
+  --mantine-primary-color-filled: var(--action);
+  --mantine-primary-color-filled-hover: var(--action-hover);
+  --mantine-primary-color-contrast: var(--on-action);
+  --mantine-primary-color-light: var(--sunk);
+  --mantine-primary-color-light-hover: var(--bg-alt);
+  --mantine-primary-color-light-color: var(--ink);
+  --mantine-color-ink-filled: var(--action);
+  --mantine-color-ink-filled-hover: var(--action-hover);
+  --mantine-color-ink-contrast: var(--on-action);
+  --mantine-color-ink-light: var(--sunk);
+  --mantine-color-ink-light-hover: var(--bg-alt);
+  --mantine-color-ink-light-color: var(--ink);
+  --mantine-color-ink-outline: var(--ink);
+  --mantine-color-ink-outline-hover: var(--sunk);
+  --mantine-color-ink-text: var(--ink);
+
+  --mantine-color-idle-filled: var(--idle);
+  --mantine-color-idle-filled-hover: var(--ink-dim);
+  --mantine-color-idle-contrast: var(--bg);
+  --mantine-color-idle-light: var(--sunk);
+  --mantine-color-idle-light-hover: var(--bg-alt);
+  --mantine-color-idle-light-color: var(--ink-soft);
+  --mantine-color-idle-outline: var(--ink-dim);
+  --mantine-color-idle-outline-hover: var(--sunk);
+  --mantine-color-idle-text: var(--ink-dim);
+
+  /* The one gold signal: your turn. Gold-meaning text is bronze on paper (SG-C2). */
+  --mantine-color-signal-filled: var(--signal);
+  --mantine-color-signal-filled-hover: var(--signal-text-strong);
+  --mantine-color-signal-contrast: var(--on-signal);
+  --mantine-color-signal-light: var(--signal-tint);
+  --mantine-color-signal-light-hover: color-mix(in srgb, var(--signal) 18%, var(--signal-tint));
+  --mantine-color-signal-light-color: var(--signal-text);
+  --mantine-color-signal-outline: var(--signal-text);
+  --mantine-color-signal-outline-hover: var(--signal-tint);
+  --mantine-color-signal-text: var(--signal-text);
+
+  --mantine-color-read-filled: var(--read);
+  --mantine-color-read-filled-hover: var(--read-text);
+  --mantine-color-read-contrast: var(--bg);
+  --mantine-color-read-light: color-mix(in srgb, var(--read) 10%, transparent);
+  --mantine-color-read-light-hover: color-mix(in srgb, var(--read) 16%, transparent);
+  --mantine-color-read-light-color: var(--read-text);
+  --mantine-color-read-outline: var(--read-text);
+  --mantine-color-read-outline-hover: color-mix(in srgb, var(--read) 10%, transparent);
+  --mantine-color-read-text: var(--read-text);
+
+  --mantine-color-accent-filled: var(--accent-4);
+  --mantine-color-accent-filled-hover: color-mix(in srgb, var(--accent-4) 85%, var(--ink));
+  --mantine-color-accent-contrast: var(--bg);
+  --mantine-color-accent-light: color-mix(in srgb, var(--accent-4) 10%, transparent);
+  --mantine-color-accent-light-hover: color-mix(in srgb, var(--accent-4) 16%, transparent);
+  --mantine-color-accent-light-color: var(--accent-4);
+  --mantine-color-accent-outline: var(--accent-4);
+  --mantine-color-accent-outline-hover: color-mix(in srgb, var(--accent-4) 10%, transparent);
+  --mantine-color-accent-text: var(--accent-4);
+
+  --mantine-color-ok-filled: var(--ok);
+  --mantine-color-ok-filled-hover: color-mix(in srgb, var(--ok) 85%, var(--ink));
+  --mantine-color-ok-contrast: var(--bg);
+  --mantine-color-ok-light: var(--ok-tint);
+  --mantine-color-ok-light-hover: color-mix(in srgb, var(--ok) 12%, var(--ok-tint));
+  --mantine-color-ok-light-color: var(--ok);
+  --mantine-color-ok-outline: var(--ok);
+  --mantine-color-ok-outline-hover: var(--ok-tint);
+  --mantine-color-ok-text: var(--ok);
+
+  --mantine-color-warn-filled: var(--warn);
+  --mantine-color-warn-filled-hover: color-mix(in srgb, var(--warn) 85%, var(--ink));
+  --mantine-color-warn-contrast: var(--bg);
+  --mantine-color-warn-light: var(--warn-tint);
+  --mantine-color-warn-light-hover: color-mix(in srgb, var(--warn) 12%, var(--warn-tint));
+  --mantine-color-warn-light-color: var(--warn);
+  --mantine-color-warn-outline: var(--warn);
+  --mantine-color-warn-outline-hover: var(--warn-tint);
+  --mantine-color-warn-text: var(--warn);
+
+  --mantine-color-danger-filled: var(--danger);
+  --mantine-color-danger-filled-hover: color-mix(in srgb, var(--danger) 85%, var(--ink));
+  --mantine-color-danger-contrast: var(--bg);
+  --mantine-color-danger-light: var(--danger-tint);
+  --mantine-color-danger-light-hover: color-mix(in srgb, var(--danger) 12%, var(--danger-tint));
+  --mantine-color-danger-light-color: var(--danger);
+  --mantine-color-danger-outline: var(--danger);
+  --mantine-color-danger-outline-hover: var(--danger-tint);
+  --mantine-color-danger-text: var(--danger);
+
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* Focus is ink on paper and gold on enamel (--focus), never the primary fill. */
+:focus-visible,
+.mantine-focus-auto:focus-visible,
+.mantine-focus-always:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Timetable lettering for things scanned down a column (SG-T4). */
+.label,
+.mantine-Badge-root,
+.mantine-Table-th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 78;
+}
+
+.label {
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  color: var(--ink-dim);
+}
+
+.mantine-Title-root {
+  letter-spacing: -0.015em;
+}
+
+/* Ledger heads sit under a 2px ink rule (SG-L3). */
+.mantine-Table-thead {
+  border-block-end: var(--stroke-head) solid var(--ink);
+}

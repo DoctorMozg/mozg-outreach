@@ -23,7 +23,7 @@ import {
   Transition,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconArchive, IconArchiveOff, IconColumns3, IconExternalLink, IconMail, IconRoute, IconSearch, IconSparkles, IconTable } from "@tabler/icons-react";
+import { ArchiveIcon, ArchiveRestoreIcon, Columns3Icon, ExternalLinkIcon, MailIcon, RouteIcon, SearchIcon, SparklesIcon, TableIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, enrichHint, get, type Graph, type Item, type Project, type Run } from "../api";
@@ -110,7 +110,7 @@ function Leads({ project, range }: { project: Project; range: Record<string, str
       void client.invalidateQueries({ queryKey: ["items", project.id] });
       void client.invalidateQueries({ queryKey: ["runs", project.id] });
       notifications.show({
-        color: "indigo",
+        color: "read",
         title: `Enriching ${item.title}`,
         message: <Anchor href={href.run(run.id)}>Follow run {run.id}</Anchor>,
       });
@@ -129,7 +129,7 @@ function Leads({ project, range }: { project: Project; range: Record<string, str
 
   if (items.data?.length === 0 && !archived) {
     return (
-      <Empty icon={<IconTable size={36} />} title="No leads yet">
+      <Empty icon={<TableIcon size={36} />} title="No leads yet">
         Run a search and its scored leads land here.
       </Empty>
     );
@@ -143,7 +143,7 @@ function Leads({ project, range }: { project: Project; range: Record<string, str
           <TextInput
             size="xs"
             placeholder="Search leads"
-            leftSection={<IconSearch size={14} />}
+            leftSection={<SearchIcon size={14} />}
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
             w={220}
@@ -231,12 +231,12 @@ function Leads({ project, range }: { project: Project; range: Record<string, str
                     <EnrichedBadge item={item} />
                     <StepBadge step={item.approach_step} />
                     {seeker && (
-                      <Badge size="xs" variant="outline" color="gray">
+                      <Badge size="xs" variant="outline" color="idle">
                         {item.kind}
                       </Badge>
                     )}
                     {item.score?.blockers.map((b) => (
-                      <Badge key={b} size="xs" color="red" variant="light">
+                      <Badge key={b} size="xs" color="danger" variant="light">
                         {b}
                       </Badge>
                     ))}
@@ -309,7 +309,7 @@ function ColumnPicker({ all, shown, onChange }: { all: string[]; shown: string[]
   return (
     <Popover position="bottom-end" shadow="md" width={280}>
       <Popover.Target>
-        <Button size="xs" variant="default" leftSection={<IconColumns3 size={14} />}>
+        <Button size="xs" variant="default" leftSection={<Columns3Icon size={14} />}>
           Columns {shown.length}/{all.length}
         </Button>
       </Popover.Target>
@@ -346,7 +346,7 @@ function BulkBar({ project, chosen, archivedView, onStarted, onArchived }: BulkB
   const archive = useMutation({
     mutationFn: (archived: boolean) => call("POST", "/api/items/archive", { item_ids: chosen.map((i) => i.id), archived }),
     onSuccess: (_, archived) => {
-      notifications.show({ color: "gray", message: `${chosen.length} leads ${archived ? "archived" : "restored"}` });
+      notifications.show({ color: "idle", message: `${chosen.length} leads ${archived ? "archived" : "restored"}` });
       onArchived();
     },
   });
@@ -364,7 +364,7 @@ function BulkBar({ project, chosen, archivedView, onStarted, onArchived }: BulkB
       return items.length;
     },
     onSuccess: (count) => {
-      notifications.show({ color: "indigo", message: `${count} runs started` });
+      notifications.show({ color: "read", message: `${count} runs started` });
       onStarted();
       window.location.hash = href.project(project.id, "runs");
     },
@@ -381,7 +381,7 @@ function BulkBar({ project, chosen, archivedView, onStarted, onArchived }: BulkB
                 </Text>
                 <Divider orientation="vertical" />
                 <Tooltip label={archivedView ? "Back to the report" : "Hides them from the report; later searches skip them"}>
-                  <Button size="xs" variant="default" leftSection={archivedView ? <IconArchiveOff size={14} /> : <IconArchive size={14} />} loading={archive.isPending} onClick={() => archive.mutate(!archivedView)}>
+                  <Button size="xs" variant="default" leftSection={archivedView ? <ArchiveRestoreIcon size={14} /> : <ArchiveIcon size={14} />} loading={archive.isPending} onClick={() => archive.mutate(!archivedView)}>
                     {archivedView ? "Restore" : "Archive"} {chosen.length}
                   </Button>
                 </Tooltip>
@@ -389,7 +389,7 @@ function BulkBar({ project, chosen, archivedView, onStarted, onArchived }: BulkB
                   <Button
                     size="xs"
                     variant="default"
-                    leftSection={<IconSparkles size={14} />}
+                    leftSection={<SparklesIcon size={14} />}
                     loading={bulk.isPending}
                     onClick={() => bulk.mutate({ action: "enrich", items: enrichable })}
                   >
@@ -401,20 +401,20 @@ function BulkBar({ project, chosen, archivedView, onStarted, onArchived }: BulkB
                     <NoteButton
                       label={`Re-plan ${replannable.length}`}
                       text={{ ...REPLAN_NOTE, footer: `The same note goes to all ${replannable.length} leads. ${REPLAN_NOTE.footer}` }}
-                      icon={<IconRoute size={14} />}
+                      icon={<RouteIcon size={14} />}
                       loading={bulk.isPending}
                       onStart={(feedback) => bulk.mutateAsync({ action: "approach", items: replannable, body: { feedback } })}
                     />
                   </Tooltip>
                 )}
                 {!archivedView && writable.length > 0 && (
-                  <Button size="xs" leftSection={<IconMail size={14} />} loading={bulk.isPending} onClick={() => bulk.mutate({ action: "letters", items: writable })}>
+                  <Button size="xs" leftSection={<MailIcon size={14} />} loading={bulk.isPending} onClick={() => bulk.mutate({ action: "letters", items: writable })}>
                     {lettersFor(new Set(writable.map((i) => i.kind)))} for {writable.length}
                   </Button>
                 )}
               </Group>
               {(bulk.error ?? archive.error) && (
-                <Text size="xs" c="red" mt={4}>
+                <Text size="xs" c="danger" mt={4}>
                   {(bulk.error ?? archive.error)?.message}
                 </Text>
               )}
@@ -438,7 +438,7 @@ function LeadPreview({ item, onEnrich, enriching }: PreviewProps): ReactElement 
       <Group justify="space-between">
         <Group gap="sm">
           <Score value={item.score_total} size="lg" />
-          <Badge variant="outline" color="gray">
+          <Badge variant="outline" color="idle">
             {item.kind}
           </Badge>
           <ActivityBadge activity={item.activity} projectId={item.project_id} size="md" />
@@ -454,7 +454,7 @@ function LeadPreview({ item, onEnrich, enriching }: PreviewProps): ReactElement 
               {enrichHint(item).label}
             </Button>
           )}
-          <Button size="xs" variant="light" component="a" href={href.item(item.id)} rightSection={<IconExternalLink size={14} />}>
+          <Button size="xs" variant="light" component="a" href={href.item(item.id)} rightSection={<ExternalLinkIcon size={14} />}>
             Open lead
           </Button>
         </Group>
@@ -462,7 +462,7 @@ function LeadPreview({ item, onEnrich, enriching }: PreviewProps): ReactElement 
       {item.score?.blockers.length ? (
         <Group gap={4}>
           {item.score.blockers.map((b) => (
-            <Badge key={b} color="red" variant="light">
+            <Badge key={b} color="danger" variant="light">
               {b}
             </Badge>
           ))}

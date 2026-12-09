@@ -1,6 +1,6 @@
 import { Alert, Anchor, Badge, Button, Card, Fieldset, Grid, Group, Select, Stack, Text, Textarea, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconDeviceFloppy, IconSparkles } from "@tabler/icons-react";
+import { SaveIcon, SparklesIcon } from "lucide-react";
 import { type UseQueryResult, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 import { type BriefDraft, call, get, type Json, type Project } from "../api";
@@ -40,7 +40,7 @@ export function Brief({ project }: { project: Project }): ReactElement {
       client.setQueryData(["project", project.id], saved);
       void client.invalidateQueries({ queryKey: ["search", project.id] });
       void client.invalidateQueries({ queryKey: ["projects"] });
-      notifications.show({ color: "teal", message: "Brief saved" });
+      notifications.show({ color: "ok", message: "Brief saved" });
     },
   });
 
@@ -52,12 +52,12 @@ export function Brief({ project }: { project: Project }): ReactElement {
             <Group gap="sm">
               <Title order={4}>Brief</Title>
               {dirty && (
-                <Badge color="yellow" variant="light">
+                <Badge color="warn" variant="light">
                   unsaved changes
                 </Badge>
               )}
             </Group>
-            <Button leftSection={<IconDeviceFloppy size={16} />} onClick={() => save.mutate()} loading={save.isPending} disabled={!dirty}>
+            <Button leftSection={<SaveIcon size={16} />} onClick={() => save.mutate()} loading={save.isPending} disabled={!dirty}>
               Save
             </Button>
           </Group>
@@ -108,14 +108,14 @@ function WriteWithAi({ project, brief, onDraft }: { project: Project; brief: Jso
     onSuccess: (draft) => {
       onDraft(draft.brief);
       void client.invalidateQueries({ queryKey: ["fields", project.id] });
-      notifications.show({ color: "indigo", title: "Draft ready", message: "Check the brief, then press Save." });
+      notifications.show({ color: "read", title: "Draft ready", message: "Check the brief, then press Save." });
     },
   });
   const draft = write.data;
   return (
     <Card>
       <Group gap="xs" mb={4}>
-        <IconSparkles size={20} color="var(--mantine-color-indigo-filled)" />
+        <SparklesIcon size={20} color="var(--read)" />
         <Title order={4}>Write with AI</Title>
       </Group>
       <Text size="sm" c="dimmed" mb="md">
@@ -138,7 +138,7 @@ function WriteWithAi({ project, brief, onDraft }: { project: Project; brief: Jso
           value={note}
           onChange={(e) => setNote(e.currentTarget.value)}
         />
-        <Button leftSection={<IconSparkles size={16} />} variant="light" loading={write.isPending} disabled={!(biz ? site : cv)} onClick={() => write.mutate()}>
+        <Button leftSection={<SparklesIcon size={16} />} variant="light" loading={write.isPending} disabled={!(biz ? site : cv)} onClick={() => write.mutate()}>
           Write the brief
         </Button>
         {write.isPending && (
@@ -148,7 +148,7 @@ function WriteWithAi({ project, brief, onDraft }: { project: Project; brief: Jso
         )}
         <ErrorBox error={write.error} />
         {draft && (
-          <Alert color="indigo" variant="light" title={`Draft in the form ($${draft.cost_usd.toFixed(2)})`}>
+          <Alert color="read" variant="light" title={`Draft in the form ($${draft.cost_usd.toFixed(2)})`}>
             <Text size="sm">
               Not saved yet: check it, then press Save.
               {draft.field_version !== null && (

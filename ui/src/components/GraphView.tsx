@@ -1,5 +1,5 @@
-import { Box, Text } from "@mantine/core";
-import { IconTopologyStar3 } from "@tabler/icons-react";
+import { Box, Text, useComputedColorScheme } from "@mantine/core";
+import { NetworkIcon } from "lucide-react";
 import ForceGraph3D, { type ConfigOptions, type ForceGraph3DInstance, type LinkObject, type NodeObject } from "3d-force-graph";
 import { type ReactElement, useEffect, useRef } from "react";
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial, type PerspectiveCamera, SphereGeometry } from "three";
@@ -9,10 +9,20 @@ import type { Graph } from "../api";
 import { href } from "../router";
 import { Empty } from "./common";
 
-const COLORS = { person: "#2f7d6d", company: "#3a5fa8", lead: "#b8742a" } as const;
-// Mantine gray.6 reads on both the light and the dark body, so the WebGL links need no theme switch.
-const LINK_COLOR = "#868e96";
-const FOCUS_COLOR = "#e8590c";
+interface Palette {
+  person: string;
+  company: string;
+  lead: string;
+  link: string;
+  focus: string;
+}
+
+// WebGL can't read CSS variables, so the scene takes the SGON roles' current values when it mounts.
+function readPalette(): Palette {
+  const style = getComputedStyle(document.documentElement);
+  const role = (name: string): string => style.getPropertyValue(`--${name}`).trim();
+  return { person: role("read"), company: role("ink-soft"), lead: role("accent-4"), link: role("idle"), focus: role("signal") };
+}
 const LABEL_HEIGHT = 16;
 const MIN_CAMERA_DISTANCE = 160;
 
@@ -38,9 +48,11 @@ const Graph3D = ForceGraph3D as unknown as new (element: HTMLElement, config?: C
 
 // `fill` stretches the graph over the rest of a flex column instead of a fixed-height box.
 export function GraphView({ graph, fill = false }: { graph: Graph; fill?: boolean }): ReactElement {
+  // A scheme switch remounts the scene so it picks up the other theme's colours.
+  const scheme = useComputedColorScheme("light");
   if (graph.nodes.length === 0) {
     return (
-      <Empty icon={<IconTopologyStar3 size={32} />} title="Nothing linked yet">
+      <Empty icon={<NetworkIcon size={32} />} title="Nothing linked yet">
         Enrich a lead to fill the registry.
       </Empty>
     );
@@ -49,11 +61,11 @@ export function GraphView({ graph, fill = false }: { graph: Graph; fill?: boolea
     <Box
       pos="relative"
       h={fill ? undefined : 520}
-      bg="var(--mantine-color-body)"
-      bd="1px solid var(--mantine-color-default-border)"
-      style={{ borderRadius: "var(--mantine-radius-md)", overflow: "hidden", ...(fill && { flex: 1, minHeight: 400 }) }}
+      bg="var(--bg)"
+      bd="1px solid var(--rule)"
+      style={{ borderRadius: "var(--mantine-radius-sm)", overflow: "hidden", ...(fill && { flex: 1, minHeight: 400 }) }}
     >
-      <Scene graph={graph} />
+      <Scene key={scheme} graph={graph} />
       <Text size="xs" c="dimmed" pos="absolute" left={12} bottom={8} style={{ pointerEvents: "none" }}>
         Drag a node to pin it, right-click to release. Drag the background to rotate, scroll to zoom.
       </Text>
@@ -70,6 +82,7 @@ function Scene({ graph }: { graph: Graph }): ReactElement {
   useEffect(() => {
     const element = box.current;
     if (!element) return;
+    const palette = readPalette();
     let hovered: GraphNode | null = null;
     let frame = 0;
     const scheduleLabels = (): void => {
@@ -83,15 +96,15 @@ function Scene({ graph }: { graph: Graph }): ReactElement {
     const paintLinks = (): void => {
       // Fresh accessors make the library rebuild the link materials.
       instance
-        .linkColor((link) => (touchesHovered(link) ? FOCUS_COLOR : LINK_COLOR))
+        .linkColor((link) => (touchesHovered(link) ? palette.focus : palette.link))
         .linkWidth((link) => (touchesHovered(link) ? 1.4 : 0.5))
-        .linkDirectionalArrowColor((link) => (touchesHovered(link) ? FOCUS_COLOR : LINK_COLOR));
+        .linkDirectionalArrowColor((link) => (touchesHovered(link) ? palette.focus : palette.link));
     };
 
     const instance = new Graph3D(element, { controlType: "orbit", extraRenderers: [new CSS2DRenderer()] })
       .backgroundColor("rgba(0,0,0,0)")
       .showNavInfo(false)
-      .nodeThreeObject(nodeObject)
+      .nodeThreeObject((node) => nodeObject(node, palette))
       .linkLabel((link) => (link.label ? tooltip(link.label) : ""))
       .linkOpacity(0.6)
       .linkDirectionalArrowLength(3.5)
@@ -186,8 +199,8 @@ function Scene({ graph }: { graph: Graph }): ReactElement {
   return <div ref={box} style={{ position: "absolute", inset: 0 }} />;
 }
 
-function nodeObject(node: GraphNode): Group {
-  const material = new MeshLambertMaterial({ color: COLORS[node.kind] });
+function nodeObject(node: GraphNode, palette: Palette): Group {
+  const material = new MeshLambertMaterial({ color: palette[node.kind] });
   const side = node.radius * 1.6;
   const mesh =
     node.kind === "lead" ? new Mesh(new BoxGeometry(side, side, side), material) : new Mesh(new SphereGeometry(node.radius, 24, 16), material);

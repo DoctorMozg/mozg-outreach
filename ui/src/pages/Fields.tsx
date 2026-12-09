@@ -1,6 +1,6 @@
 import { ActionIcon, Alert, Badge, Button, Card, Checkbox, Group, Select, Stack, Table, Text, Textarea, TextInput, Title, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconCheck, IconDeviceFloppy, IconInfoCircle, IconPlus, IconSparkles, IconTrash } from "@tabler/icons-react";
+import { CheckIcon, InfoIcon, PlusIcon, SaveIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 import { call, type FieldDefinition, type FieldSpecVersion, get, type Project, type Run } from "../api";
@@ -31,14 +31,14 @@ export function Fields({ project }: { project: Project }): ReactElement {
     mutationFn: () => call<FieldSpecVersion>("POST", `/api/projects/${project.id}/fields`, { fields: rows }),
     onSuccess: (saved) => {
       refresh();
-      notifications.show({ color: "teal", message: `Saved as v${saved.version}. Accept it to use it in runs.` });
+      notifications.show({ color: "ok", message: `Saved as v${saved.version}. Accept it to use it in runs.` });
     },
   });
   const accept = useMutation({
     mutationFn: (version: number) => call("POST", `/api/projects/${project.id}/fields/${version}/accept`),
     onSuccess: () => {
       refresh();
-      notifications.show({ color: "teal", message: "Fields accepted. New runs use them." });
+      notifications.show({ color: "ok", message: "Fields accepted. New runs use them." });
     },
   });
   const edit = (n: number, patch: Partial<FieldDefinition>): void => setRows(rows.map((r, i) => (i === n ? { ...r, ...patch } : r)));
@@ -50,18 +50,18 @@ export function Fields({ project }: { project: Project }): ReactElement {
       <Group justify="space-between" mb="xs">
         <Group gap="sm">
           <Title order={4}>Report fields</Title>
-          {accepted && <Badge color="teal" variant="light">runs use v{accepted.version}</Badge>}
-          {pending && <Badge color="yellow" variant="light">v{latest.version} not accepted</Badge>}
+          {accepted && <Badge color="ok" variant="light">runs use v{accepted.version}</Badge>}
+          {pending && <Badge color="warn" variant="light">v{latest.version} not accepted</Badge>}
         </Group>
         <Group gap="xs">
-          <Button variant="default" leftSection={<IconSparkles size={16} />} onClick={() => propose.mutate()} loading={propose.isPending} disabled={!project.brief}>
+          <Button variant="default" leftSection={<SparklesIcon size={16} />} onClick={() => propose.mutate()} loading={propose.isPending} disabled={!project.brief}>
             Propose from brief
           </Button>
-          <Button variant="default" leftSection={<IconDeviceFloppy size={16} />} onClick={() => save.mutate()} disabled={!dirty} loading={save.isPending}>
+          <Button variant="default" leftSection={<SaveIcon size={16} />} onClick={() => save.mutate()} disabled={!dirty} loading={save.isPending}>
             Save as v{(latest?.version ?? 0) + 1}
           </Button>
           {pending && !dirty && (
-            <Button leftSection={<IconCheck size={16} />} onClick={() => accept.mutate(latest.version)} loading={accept.isPending}>
+            <Button leftSection={<CheckIcon size={16} />} onClick={() => accept.mutate(latest.version)} loading={accept.isPending}>
               Accept v{latest.version}
             </Button>
           )}
@@ -72,7 +72,7 @@ export function Fields({ project }: { project: Project }): ReactElement {
       </Text>
       <Stack>
         {pending && !dirty && project.mode === "biz" && (
-          <Alert color="yellow" variant="light" icon={<IconInfoCircle size={18} />}>
+          <Alert color="warn" variant="light" icon={<InfoIcon size={18} />}>
             {accepted
               ? `Runs keep using v${accepted.version} until you accept v${latest.version}.`
               : "A business search can't start until you accept a version."}
@@ -80,7 +80,7 @@ export function Fields({ project }: { project: Project }): ReactElement {
         )}
         <ErrorBox error={save.error ?? accept.error ?? propose.error ?? versions.error} />
         {rows.length === 0 ? (
-          <Empty icon={<IconSparkles size={32} />} title="No fields yet">
+          <Empty icon={<SparklesIcon size={32} />} title="No fields yet">
             Propose them from the brief, or add them by hand.
           </Empty>
         ) : (
@@ -120,8 +120,8 @@ export function Fields({ project }: { project: Project }): ReactElement {
                     </Table.Td>
                     <Table.Td>
                       <Tooltip label="Remove">
-                        <ActionIcon variant="subtle" color="red" onClick={() => setRows(rows.filter((_, i) => i !== n))} aria-label="Remove">
-                          <IconTrash size={16} />
+                        <ActionIcon variant="subtle" color="danger" onClick={() => setRows(rows.filter((_, i) => i !== n))} aria-label="Remove">
+                          <Trash2Icon size={16} />
                         </ActionIcon>
                       </Tooltip>
                     </Table.Td>
@@ -132,7 +132,7 @@ export function Fields({ project }: { project: Project }): ReactElement {
           </Table.ScrollContainer>
         )}
         <Group>
-          <Button variant="light" size="xs" leftSection={<IconPlus size={14} />} onClick={() => setRows([...rows, BLANK])}>
+          <Button variant="light" size="xs" leftSection={<PlusIcon size={14} />} onClick={() => setRows([...rows, BLANK])}>
             Add field
           </Button>
         </Group>

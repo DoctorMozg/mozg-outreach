@@ -1,6 +1,6 @@
 import { Button, Card, Group, Modal, Radio, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconBriefcase, IconBuildingSkyscraper, IconFolderPlus, IconPlus } from "@tabler/icons-react";
+import { BriefcaseIcon, Building2Icon, FolderPlusIcon, PlusIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { call, get, type Mode, type Project } from "../api";
@@ -12,13 +12,13 @@ const MODES: { mode: Mode; label: string; description: string; icon: ReactElemen
     mode: "biz",
     label: "Business",
     description: "Find client companies for your services and draft outreach letters.",
-    icon: <IconBuildingSkyscraper size={20} />,
+    icon: <Building2Icon size={20} />,
   },
   {
     mode: "seeker",
     label: "Seeker",
     description: "Find salaried jobs and freelance gigs for one person and draft cover letters or proposals.",
-    icon: <IconBriefcase size={20} />,
+    icon: <BriefcaseIcon size={20} />,
   },
 ];
 
@@ -34,13 +34,13 @@ export function Projects(): ReactElement {
             A project holds one brief, its sources, its runs and its report.
           </Text>
         </div>
-        <Button leftSection={<IconPlus size={16} />} onClick={create.open}>
+        <Button leftSection={<PlusIcon size={16} />} onClick={create.open}>
           New project
         </Button>
       </Group>
       <ErrorBox error={projects.error} />
       {projects.data?.length === 0 && (
-        <Empty icon={<IconFolderPlus size={36} />} title="No projects yet">
+        <Empty icon={<FolderPlusIcon size={36} />} title="No projects yet">
           Create one for client outreach or for your own job search.
         </Empty>
       )}

@@ -21,7 +21,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconArrowLeft, IconCheck, IconHandStop, IconPlayerPlay, IconPlayerStop, IconX } from "@tabler/icons-react";
+import { ArrowLeftIcon, CheckIcon, HandIcon, PlayIcon, SquareIcon, XIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { call, type FillReport, get, type Json, type Project, type Run, type RunEvent, type RunStatus } from "../api";
@@ -113,7 +113,7 @@ export function RunView({ id }: { id: number }): ReactElement {
     mutationFn: () => call<Run>("POST", `/api/runs/${id}/resume`),
     onSuccess: () => {
       refresh();
-      notifications.show({ color: "indigo", message: `Run ${id} resumed` });
+      notifications.show({ color: "read", message: `Run ${id} resumed` });
     },
   });
   const r = run.data;
@@ -127,7 +127,7 @@ export function RunView({ id }: { id: number }): ReactElement {
       <Group gap="md">
         <Anchor href={href.project(r.project_id, "runs")} size="sm">
           <Group gap={4}>
-            <IconArrowLeft size={14} />
+            <ArrowLeftIcon size={14} />
             {project.data?.name ?? "Project"}
           </Group>
         </Anchor>
@@ -162,12 +162,12 @@ export function RunView({ id }: { id: number }): ReactElement {
         </div>
         <Group gap="xs">
           {OPEN.has(r.status) && (
-            <Button variant="default" leftSection={<IconPlayerStop size={16} />} onClick={() => cancel.mutate()} loading={cancel.isPending}>
+            <Button variant="default" leftSection={<SquareIcon size={16} />} onClick={() => cancel.mutate()} loading={cancel.isPending}>
               Cancel
             </Button>
           )}
           {stopped && (
-            <Button leftSection={<IconPlayerPlay size={16} />} onClick={() => resume.mutate()} loading={resume.isPending}>
+            <Button leftSection={<PlayIcon size={16} />} onClick={() => resume.mutate()} loading={resume.isPending}>
               Resume from {words(r.phase ?? "start").toLowerCase()}
             </Button>
           )}
@@ -176,7 +176,7 @@ export function RunView({ id }: { id: number }): ReactElement {
 
       <Progress run={r} phases={pipelines.data?.[r.pipeline] ?? []} />
       {r.error && (
-        <Alert color="red" variant="light" icon={<IconX size={18} />} title={r.status === "failed" ? "The run failed" : "Stopped"}>
+        <Alert color="danger" variant="light" icon={<XIcon size={18} />} title={r.status === "failed" ? "The run failed" : "Stopped"}>
           {r.error}
         </Alert>
       )}
@@ -214,9 +214,9 @@ function Progress({ run, phases }: { run: Run; phases: string[] }): ReactElement
                 label={words(phase)}
                 description={failed ? run.status : waiting ? "needs you" : undefined}
                 loading={current && run.status === "running"}
-                color={failed ? "red" : waiting ? "yellow" : undefined}
-                icon={failed ? <IconX size={14} /> : waiting ? <IconHandStop size={14} /> : undefined}
-                completedIcon={<IconCheck size={14} />}
+                color={failed ? "danger" : waiting ? "signal" : undefined}
+                icon={failed ? <XIcon size={14} /> : waiting ? <HandIcon size={14} /> : undefined}
+                completedIcon={<CheckIcon size={14} />}
               />
             );
           })}
@@ -270,7 +270,7 @@ function Activity({ events }: { events: RunEvent[] }): ReactElement {
                   {new Date(e.created_at).toLocaleTimeString()}
                 </Table.Td>
                 <Table.Td w={140}>
-                  <Badge size="sm" variant="light" color={e.kind === "agent" ? "gray" : e.kind === "gate" ? "yellow" : "indigo"}>
+                  <Badge size="sm" variant="light" color={e.kind === "agent" ? "idle" : e.kind === "gate" ? "signal" : "read"}>
                     {e.kind.replaceAll("_", " ")}
                   </Badge>
                 </Table.Td>
@@ -388,9 +388,9 @@ const FILL_SOURCE = { profile: "Your details", cv: "CV file", letter: "Cover let
 
 function Gate({ run, gate, onDone }: GateProps): ReactElement {
   return (
-    <Card style={{ borderColor: "var(--mantine-color-yellow-filled)", borderWidth: 2 }}>
+    <Card className="your-turn">
       <Group gap="xs" mb="md">
-        <IconHandStop size={20} color="var(--mantine-color-yellow-filled)" />
+        <HandIcon size={20} color="var(--signal-text)" />
         <Title order={4}>{GATE_TITLES[gate.kind] ?? `Approve the ${gate.kind}`}</Title>
       </Group>
       {gate.kind === "channels" ? (
@@ -429,7 +429,7 @@ function ApplicationGate({ run, gate, onDone }: GateProps): ReactElement {
             </Anchor>
           </Text>
           {reasoned.length > 0 && (
-            <Alert color="indigo" title={`Check these (${reasoned.length}): the AI reasoned them, no stated fact did`}>
+            <Alert color="read" title={`Check these (${reasoned.length}): the AI reasoned them, no stated fact did`}>
               <List size="sm">
                 {reasoned.map((f, n) => (
                   <List.Item key={n}>
@@ -449,7 +449,7 @@ function ApplicationGate({ run, gate, onDone }: GateProps): ReactElement {
             </Alert>
           )}
           {report.for_user.length > 0 && (
-            <Alert color={missing.length ? "yellow" : "gray"} title={`Left for you (${report.for_user.length}, ${missing.length} required)`}>
+            <Alert color={missing.length ? "warn" : "idle"} title={`Left for you (${report.for_user.length}, ${missing.length} required)`}>
               <List size="sm">
                 {report.for_user.map((f, n) => (
                   <List.Item key={n}>
@@ -493,7 +493,7 @@ function ApplicationGate({ run, gate, onDone }: GateProps): ReactElement {
         </>
       )}
       <Group align="flex-end">
-        <Button leftSection={<IconCheck size={16} />} loading={answer.isPending} onClick={() => answer.mutate({ approve: true })}>
+        <Button leftSection={<CheckIcon size={16} />} loading={answer.isPending} onClick={() => answer.mutate({ approve: true })}>
           I submitted it
         </Button>
         <TextInput placeholder="Why not (optional)" value={reason} onChange={(e) => setReason(e.currentTarget.value)} />
@@ -602,7 +602,7 @@ function StrategyGate({ run, gate, onDone }: GateProps): ReactElement {
       {draft && !editing && <StrategySummary strategy={draft} />}
       {editing && <JsonInput autosize minRows={12} maxRows={30} formatOnBlur validationError="Not valid JSON" value={text} onChange={setText} />}
       <Group>
-        <Button leftSection={<IconCheck size={16} />} onClick={approve} loading={answer.isPending}>
+        <Button leftSection={<CheckIcon size={16} />} onClick={approve} loading={answer.isPending}>
           {edited ? "Approve my edits" : "Approve"}
         </Button>
         <Button variant="default" onClick={() => setEditing(!editing)}>
@@ -636,7 +636,7 @@ function StrategySummary({ strategy }: { strategy: Json }): ReactElement {
               ) : Array.isArray(value) && value.every((v) => typeof v === "string") ? (
                 <Group gap={6}>
                   {value.map((v) => (
-                    <Badge key={v} variant="light" color="gray" tt="none" fw={500} style={{ whiteSpace: "normal", height: "auto" }}>
+                    <Badge key={v} variant="light" color="idle" tt="none" fw={500} style={{ whiteSpace: "normal", height: "auto" }}>
                       {v}
                     </Badge>
                   ))}

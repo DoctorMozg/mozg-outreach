@@ -1,41 +1,38 @@
+svg.lucide {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* Hover turns a hairline to ink; no shadows on content (SG-S2). */
 .hover-card {
-  transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+  transition: border-color var(--dur-dash) var(--ease-key);
 }
 
 .hover-card:hover {
-  border-color: var(--mantine-primary-color-filled);
-  box-shadow: var(--mantine-shadow-sm);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: inherit;
-  text-decoration: none;
+  border-color: var(--ink);
 }
 
 .letter {
-  font-family: Georgia, serif;
+  font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 24px;
   white-space: pre-wrap;
 }
 
 .diff .added,
 .diff .removed {
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: 1px;
 }
 
 .diff .added {
-  background: var(--mantine-color-teal-light);
+  background: var(--ok-tint);
+  color: var(--ok);
 }
 
 .diff .removed {
-  background: var(--mantine-color-red-light);
+  background: var(--danger-tint);
+  color: var(--danger);
   text-decoration: line-through;
   margin-right: 2px;
 }
@@ -51,13 +48,14 @@
   color: var(--mantine-color-text);
   white-space: nowrap;
   text-overflow: ellipsis;
-  text-shadow:
-    0 0 3px var(--mantine-color-body),
-    0 0 3px var(--mantine-color-body),
-    0 0 6px var(--mantine-color-body);
+  /* A paper halo keeps labels legible over WebGL links; it is a knockout, not depth. */
+  text-shadow: /* brand-ok SG-S2: legibility knockout over canvas */
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
   pointer-events: none;
   user-select: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--dur-dash) var(--ease-key);
 }
 
 .graph-label-lead {
@@ -70,7 +68,7 @@
 
 .graph-label-focus {
   font-weight: 700;
-  color: var(--mantine-color-orange-filled);
+  color: var(--signal-text);
 }
 
 .graph-label-hovered {
@@ -81,7 +79,75 @@
   font-family: var(--mantine-font-family) !important;
   font-size: 12px !important;
   padding: 4px 8px !important;
-  border-radius: var(--mantine-radius-sm) !important;
-  color: var(--mantine-color-white) !important;
-  background: var(--mantine-color-dark-6) !important;
+  border-radius: 2px !important;
+  color: var(--on-action) !important;
+  background: var(--action) !important;
+}
+
+/* Enamel frame (BRANDBOOK 15.2): the header band and the rail are dark, the work area stays paper. */
+.app-band,
+.app-rail {
+  background: var(--bg);
+  border-color: var(--rule) !important;
+}
+
+.app-rail .mantine-NavLink-root {
+  position: relative;
+  border-radius: 2px;
+  color: var(--ink-soft);
+}
+
+.app-rail .mantine-NavLink-root:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app-rail .mantine-NavLink-root[data-active] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* The 3px start edge marks where you are (SG-S4). */
+.app-rail .mantine-NavLink-root[data-active]::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  inline-size: var(--stroke-signal);
+  background: var(--signal);
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lockup__mark {
+  inline-size: 26px;
+  block-size: 26px;
+  flex: none;
+}
+
+.lockup__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 15px;
+  letter-spacing: -0.02em;
+}
+
+.lockup .label {
+  align-self: flex-end;
+  line-height: 12px;
+  margin-block-end: 5px;
+}
+
+/* Your turn: gold tint and a 3px gold start edge (BRANDBOOK 15.2). */
+.your-turn {
+  background: var(--signal-tint);
+  border-inline-start: var(--stroke-signal) solid var(--signal);
 }
