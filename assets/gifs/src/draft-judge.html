@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>draft-judge GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .draft { inline-size: 576px; block-size: 360px; display: flex; flex-direction: column; gap: 14px; padding: 24px 28px; }
+  .draft .g-text { color: var(--ink); }
+  .draft .foot { margin-block-start: auto; display: flex; justify-content: space-between; align-items: center; }
+  .draft.lost { color: var(--ink-dim); }
+  .draft.lost .g-text { color: var(--ink-dim); }
+  .bad { background: var(--danger-tint); color: var(--danger); }
+  .score { inline-size: 576px; block-size: 200px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .score .line { display: flex; align-items: center; gap: 24px; }
+  .score .line .g-label { inline-size: 150px; }
+  .bar { position: relative; flex: 1; block-size: 14px; background: var(--sunk); }
+  .bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--ink); }
+  .fig { inline-size: 80px; text-align: end; font-family: var(--font-display); font-weight: 800; font-size: 40px; }
+  .judge { position: absolute; left: 0; top: 400px; display: flex; align-items: center; gap: 16px; }
+  .judge .g-icon { inline-size: 40px; block-size: 40px; }
+  .verdict { position: absolute; left: 0; top: 680px; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <div id="drafts"></div>
+    <div class="judge" id="judge"><i data-icon="scale"></i><span class="g-label">Judge · two passes</span></div>
+    <div id="scores"></div>
+    <span class="g-verdict verdict" id="verdict">Winner: A, naturalized</span>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+// Three openings for the same lead. B breaks the plain-punctuation rule and is sent back once.
+const DRAFTS = [
+  { key: "A", angle: "Observation", body: "Hi Nora, your Friday dock slots run about 40 minutes late.", s1: 84, s2: 86 },
+  { key: "B", angle: "Problem", body: 'Hi Nora, late slots cost a yard a shift a week<span class="bad"> — </span>every week.',
+    fixed: "Hi Nora, late slots cost a yard a shift a week.", s1: 71, s2: 70 },
+  { key: "C", angle: "Peer story", body: "Hi Nora, Tidewater cut their Friday queue in half last spring.", s1: 79, s2: 76 },
+];
+const BACK = 2.6, FIXED = 4.6, PASS1 = 6.2, PASS2 = 7.8, WIN = 9.6;
+const cols = [];
+
+G.start({
+  cmd: "Write three drafts",
+  duration: 12.6,
+  steps: [
+    { at: 0, caption: "Three drafts, three different openings" },
+    { at: BACK, caption: "One breaks a rule and is sent back" },
+    { at: FIXED, caption: "The rewrite comes back clean" },
+    { at: PASS1, caption: "The judge scores all three, twice" },
+    { at: WIN, caption: "Only the winner is naturalized" },
+  ],
+  setup() {
+    DRAFTS.forEach((d, i) => {
+      const x = i * 608;
+      const box = G.el("div", "g-box draft", $("drafts"));
+      box.style.left = `${x}px`;
+      G.el("span", "g-label", box, `${d.key} · ${d.angle}`);
+      const text = G.el("span", "g-text", box);
+      const foot = G.el("div", "foot", box);
+      const stat = G.el("span", "g-status idle", foot, "Drafted");
+      const pin = G.el("span", "g-pin read", foot, "Your voice");
+      const sc = G.el("div", "g-box score", $("scores"));
+      sc.style.left = `${x}px`;
+      sc.style.top = "464px";
+      const lines = [d.s1, d.s2].map((v, n) => {
+        const line = G.el("div", "line", sc);
+        G.el("span", "g-label", line, `Pass ${n + 1}`);
+        const fill = G.el("i", "", G.el("span", "bar", line));
+        const fig = G.el("span", "fig", line, "");
+        return { v, fill, fig };
+      });
+      cols.push({ d, box, text, stat, pin, sc, lines });
+    });
+  },
+  render(t) {
+    const { seg, show, DUR, EASE } = G;
+    show($("judge"), t, PASS1 - 0.4);
+    cols.forEach((c, i) => {
+      show(c.box, t, 0.4 + i * 0.3);
+      const back = c.d.fixed && t >= BACK && t < FIXED;
+      const fixed = c.d.fixed && t >= FIXED;
+      c.text.innerHTML = fixed ? c.d.fixed : c.d.body;
+      c.box.classList.toggle("is-fail", Boolean(back));
+      c.stat.className = "g-status " + (back ? "danger" : fixed && t < PASS1 ? "ok" : "idle");
+      c.stat.textContent = back ? "Sent back: dash" : fixed && t < PASS1 ? "Fixed" : t >= PASS1 ? "Scored" : "Drafted";
+
+      show(c.sc, t, PASS1 - 0.2 + i * 0.1);
+      c.lines.forEach((l, n) => {
+        const k = seg(t, (n ? PASS2 : PASS1) + i * 0.2, DUR.phrase, EASE.track);
+        l.fill.style.inlineSize = `${l.v * k}%`;
+        l.fig.textContent = k > 0 ? Math.round(l.v * k) : "";
+      });
+
+      // The winner keeps the voice pin; the verdict stamp carries the one gold square.
+      const win = i === 0 && t >= WIN;
+      c.box.classList.toggle("is-ok", win);
+      c.box.classList.toggle("lost", i > 0 && t >= WIN);
+      if (win) c.stat.className = "g-status ok";
+      if (win) c.stat.textContent = "Naturalized";
+      c.pin.style.visibility = i === 0 ? "visible" : "hidden";
+      c.pin.style.opacity = seg(t, WIN + 0.4, DUR.dash * 2);
+    });
+    show($("verdict"), t, WIN + 0.6);
+  },
+});
+</script>
+</body>
+</html>

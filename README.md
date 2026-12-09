@@ -71,7 +71,7 @@ Open <http://127.0.0.1:8742>. The server has no auth, because it drives your Cla
 1. Open a lead and click **Enrich**. It researches the company, plans who to contact, how and when, and drafts a letter for each email or LinkedIn step. Edit a draft or ask for a change, and mark each step done as you make it: the list shows the next step and how many days are left. Tick several leads in the list to enrich or re-plan them together.
 1. Browse **Registry** for people and companies, their sources, merge suggestions and the graph.
 
-<p align="center"><img src="assets/gifs/strategy-gate.gif" alt="Animation: a run pauses at awaiting_gate, the user edits the strategy and approves, then scored leads appear sorted in the report" width="100%"></p>
+<p align="center"><img src="assets/gifs/strategy-gate.gif" alt="Animation: a run pauses at the strategy gate, the user edits the strategy and approves, then scored leads appear sorted in the report" width="100%"></p>
 
 Before step 6, open **Voice** and paste messages you wrote yourself, per channel (`email`, `dm`, `cover_letter`, `proposal`). Add style rules, one per line, and build the profile. Your rules win over inferred style. Set your name and tone (`warm`, `neutral` or `formal`) in the **Sender** section of the Brief tab: they pick the salutation and sign-off of every letter.
 

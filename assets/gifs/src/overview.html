@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>overview GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .st { inline-size: 320px; block-size: 150px; display: flex; flex-direction: column; justify-content: space-between; }
+  .st .g-icon { inline-size: 48px; block-size: 48px; }
+  .st.on { border-color: var(--ink); }
+  .lead { inline-size: 1100px; block-size: 96px; display: flex; align-items: center; gap: 32px; padding-block: 0; }
+  .lead .g-title { inline-size: 440px; }
+  .bar { position: relative; flex: 1; block-size: 16px; background: var(--sunk); }
+  .bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--ink); }
+  .lead .g-pin { inline-size: 170px; }
+  .fig { inline-size: 80px; text-align: end; font-family: var(--font-display); font-weight: 800; font-size: 44px; }
+  .draft { inline-size: 612px; block-size: 448px; display: flex; flex-direction: column; gap: 16px; padding: 24px 32px; }
+  .draft .g-text { color: var(--ink); }
+  .draft .foot { margin-block-start: auto; display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <svg class="g-draw" viewBox="0 0 1792 744" width="1792" height="744">
+      <path d="M160 210 H1632" stroke="var(--rule-strong)" stroke-width="3" fill="none"/>
+      <path id="trk" d="M160 210 H1632" stroke="var(--ink)" stroke-width="4" fill="none"/>
+      <circle id="bead" r="14" fill="var(--signal)" stroke="var(--bg)" stroke-width="4"/>
+    </svg>
+
+    <div class="g-box st" id="s0" style="left:0;top:0"><i data-icon="file-text"></i><span class="g-title">Brief</span></div>
+    <div class="g-box st" id="s1" style="left:368px;top:0"><i data-icon="radar"></i><span class="g-title">Find</span></div>
+    <div class="g-box st" id="s2" style="left:736px;top:0"><i data-icon="chart-column"></i><span class="g-title">Score</span></div>
+    <div class="g-box st" id="s3" style="left:1104px;top:0"><i data-icon="user-search"></i><span class="g-title">Enrich</span></div>
+    <div class="g-box st" id="s4" style="left:1472px;top:0"><i data-icon="pen-line"></i><span class="g-title">Draft</span></div>
+
+    <div id="leads"></div>
+
+    <div class="g-box draft" id="draft" style="left:1180px;top:280px">
+      <div class="foot" style="margin:0"><span class="g-label">Draft · email</span><span class="g-pin read">Your voice</span></div>
+      <span class="g-title">To: Nora, Plumbline Robotics</span>
+      <span class="g-text">Hi Nora,<br>Your dock slots run late on Fridays. Worth a short look at how two other yards fixed it?</span>
+      <span class="g-text">Thanks, Ada</span>
+      <div class="foot"><span class="g-status idle" id="dstat">Not sent</span></div>
+    </div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+// Placeholder companies; listed in found order, scored, then sorted by score.
+const LEADS = [
+  { name: "Marrow & Finch", score: 64 },
+  { name: "Plumbline Robotics", score: 86 },
+  { name: "Tidewater Freight", score: 42 },
+  { name: "Quillfeather Labs", score: 71 },
+];
+const RANK = [...LEADS].sort((a, b) => b.score - a.score);
+const CX = [160, 528, 896, 1264, 1632];
+const STOPS = [0.6, 2.4, 5.0, 8.4, 10.8];
+const rows = [];
+
+G.start({
+  cmd: "Run the search",
+  duration: 14,
+  steps: [
+    { at: 0, caption: "A brief says who you want to reach" },
+    { at: 2.4, caption: "Search finds companies that match it" },
+    { at: 5.0, caption: "Python scores every lead, axis by axis" },
+    { at: 8.4, caption: "The best lead is enriched: people and routes" },
+    { at: 10.8, caption: "A letter is drafted in your voice" },
+    { at: 12.6, caption: "Drafts only. You press send." },
+  ],
+  setup() {
+    const host = $("leads");
+    LEADS.forEach((lead) => {
+      const box = G.el("div", "g-box lead", host);
+      G.el("span", "g-title", box, lead.name);
+      const bar = G.el("span", "bar", box);
+      const fill = G.el("i", "", bar);
+      const fig = G.el("span", "fig", box, "");
+      const pin = G.el("span", "g-pin ok", box, "2 people");
+      rows.push({ lead, box, fill, fig, pin });
+    });
+  },
+  render(t) {
+    const { seg, show, draw, DUR, EASE } = G;
+    for (let i = 0; i < 5; i++) {
+      show($("s" + i), t, 0.4 + i * 0.12);
+      const next = STOPS[i + 1] ?? 14;
+      $("s" + i).classList.toggle("on", t >= STOPS[i] && t < next);
+      $("s" + i).classList.toggle("is-ok", t >= next);
+    }
+
+    // The gold bead is the run; it hands the gold to the draft at the end.
+    let x = CX[0];
+    STOPS.forEach((at, i) => { if (i && t >= at - 0.6) x = CX[i - 1] + (CX[i] - CX[i - 1]) * seg(t, at - 0.6, 0.6, EASE.track); });
+    draw($("trk"), (x - 160) / 1472);
+    $("bead").setAttribute("cx", x);
+    $("bead").setAttribute("cy", 210);
+    $("bead").style.opacity = Math.min(seg(t, 0.6, DUR.dash), 1 - seg(t, 12.6, DUR.dash));
+
+    const sortK = seg(t, 7.6, DUR.word * 2, EASE.track);
+    rows.forEach((r, i) => {
+      const from = 280 + i * 112;
+      const to = 280 + RANK.indexOf(r.lead) * 112;
+      r.box.style.left = "0px";
+      r.box.style.top = `${from + (to - from) * sortK}px`;
+      show(r.box, t, 3.0 + i * 0.3);
+      const k = seg(t, 5.4 + i * 0.4, DUR.phrase, EASE.track);
+      r.fill.style.inlineSize = `${r.lead.score * k}%`;
+      r.fig.textContent = k > 0 ? Math.round(r.lead.score * k) : "";
+      const best = r.lead === RANK[0];
+      r.box.classList.toggle("is-ok", best && t >= 9.4);
+      r.pin.style.visibility = best ? "visible" : "hidden";
+      r.pin.style.opacity = seg(t, 9.6, DUR.dash * 2);
+      r.box.style.color = !best && t >= 8.4 ? "var(--ink-dim)" : "";
+    });
+
+    show($("draft"), t, 11.2);
+    $("draft").classList.toggle("is-turn", t >= 12.6);
+    $("dstat").className = t >= 12.6 ? "g-status live" : "g-status idle";
+    $("dstat").textContent = t >= 12.6 ? "Your turn to send" : "Not sent";
+  },
+});
+</script>
+</body>
+</html>

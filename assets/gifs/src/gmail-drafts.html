@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gmail-drafts GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .letter { inline-size: 720px; block-size: 440px; display: flex; flex-direction: column; gap: 14px; padding: 24px 32px; }
+  .letter .g-text { color: var(--ink); }
+  .letter .acts { margin-block-start: auto; }
+  .inbox { inline-size: 912px; block-size: 440px; display: flex; flex-direction: column; gap: 0; padding: 0; }
+  .inbox .head { display: flex; align-items: center; gap: 16px; padding: 20px 28px; border-block-end: 2px solid var(--rule-strong); }
+  .inbox .row { display: flex; align-items: center; gap: 24px; padding: 20px 28px; border-block-end: 2px solid var(--rule); }
+  .inbox .row .g-title { flex: 1; font-size: 34px; }
+  .inbox .row.mine.is-turn { background: var(--signal-tint); border-inline-start: 8px solid var(--signal); padding-inline-start: 20px; }
+  .inbox .row.dim { color: var(--ink-dim); }
+  .inbox .row.dim .g-title { font-weight: 600; }
+  .log { inline-size: 1792px; block-size: 232px; display: flex; flex-direction: column; gap: 12px; padding: 20px 32px; }
+  .log .entry { display: flex; align-items: center; gap: 32px; }
+  .log .entry .g-code { inline-size: 220px; color: var(--ink-dim); }
+  .log .entry .g-text { color: var(--ink); }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <svg class="g-draw" viewBox="0 0 1792 744" width="1792" height="744">
+      <path id="arrow" d="M736 220 H864" stroke="var(--ink)" stroke-width="4" fill="none"/>
+      <path id="head" d="M848 206 L866 220 L848 234" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="square"/>
+    </svg>
+
+    <div class="g-box letter" id="letter" style="left:0;top:0">
+      <span class="g-label">Draft · email</span>
+      <span class="g-title">Dock slots on Fridays</span>
+      <span class="g-text">Hi Nora,<br>Your dock slots run late on Fridays. Worth a short look at how two other yards fixed it?</span>
+      <span class="g-text">Thanks, Ada</span>
+      <div class="acts"><span class="g-btn" id="push"><i data-icon="inbox"></i>Push to Gmail Drafts</span></div>
+    </div>
+
+    <div class="g-box inbox" id="inbox" style="left:880px;top:0">
+      <div class="head"><i data-icon="mail"></i><span class="g-label">Gmail · Drafts</span></div>
+      <div class="row mine" id="mine"><span class="g-title">Nora · Dock slots on Fridays</span><span class="g-status idle" id="mstat">Draft</span></div>
+      <div class="row dim"><span class="g-title">Theo · Quarterly slot review</span><span class="g-status idle">Draft</span></div>
+      <div class="row dim"><span class="g-title">Mira · Yard visit, March</span><span class="g-status idle">Draft</span></div>
+    </div>
+
+    <div class="g-box log" id="log" style="left:0;top:488px">
+      <span class="g-label">Thread poller</span>
+      <div class="entry" id="e0"><span class="g-code">Mon 09:12</span><span class="g-status idle">Drafted</span><span class="g-text">Pushed over IMAP to Gmail Drafts</span></div>
+      <div class="entry" id="e1"><span class="g-code">Mon 09:40</span><span class="g-status ok">Sent</span><span class="g-text">You sent it from Gmail</span></div>
+      <div class="entry" id="e2"><span class="g-code">Tue 14:05</span><span class="g-status ok">Replied</span><span class="g-text">Nora answered in the same thread</span></div>
+    </div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const PUSH = 1.8, TURN = 4.4, SENT = 7.0, REPLY = 9.4;
+
+G.start({
+  cmd: "Push the draft to Gmail",
+  duration: 12,
+  steps: [
+    { at: 0, caption: "The letter is ready in the app" },
+    { at: PUSH, caption: "It goes into Gmail Drafts over IMAP" },
+    { at: TURN, caption: "You read it and press send in Gmail" },
+    { at: SENT, caption: "The poller logs it as sent" },
+    { at: REPLY, caption: "and logs the reply when it comes" },
+  ],
+  render(t) {
+    const { seg, show, draw, DUR, EASE } = G;
+    show($("letter"), t, 0.4);
+    show($("inbox"), t, 0.8);
+    show($("log"), t, 1.2);
+    $("push").classList.toggle("is-pressed", t >= PUSH - 0.3 && t < PUSH + 0.3);
+
+    const k = seg(t, PUSH, DUR.word, EASE.track);
+    draw($("arrow"), k);
+    $("head").style.opacity = k >= 1 ? 1 : 0;
+
+    // The new draft lands first in the list; the press of send in Gmail is the gold moment.
+    show($("mine"), t, PUSH + 0.4);
+    $("mine").classList.toggle("is-turn", t >= TURN && t < SENT);
+    const sent = t >= SENT;
+    $("mstat").className = "g-status " + (sent ? "ok" : t >= TURN ? "live" : "idle");
+    $("mstat").textContent = sent ? (t >= REPLY ? "Replied" : "Sent") : t >= TURN ? "Your turn" : "Draft";
+
+    show($("e0"), t, PUSH + 0.6);
+    show($("e1"), t, SENT + 0.3);
+    show($("e2"), t, REPLY + 0.3);
+  },
+});
+</script>
+</body>
+</html>

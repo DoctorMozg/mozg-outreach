@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>voice-checks GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .letter { inline-size: 860px; block-size: 400px; display: flex; flex-direction: column; gap: 14px; padding: 24px 32px; }
+  .letter .head { display: flex; justify-content: space-between; align-items: center; }
+  .letter .g-text { color: var(--ink); }
+  .letter.stiff .g-text { color: var(--ink-dim); }
+  .gone { background: var(--danger-tint); color: var(--danger); text-decoration: line-through 3px; }
+  .check { inline-size: 336px; block-size: 200px; display: flex; flex-direction: column; justify-content: space-between; }
+  .check .g-text { font-size: 28px; line-height: 36px; }
+  .verdict { position: absolute; left: 932px; top: 680px; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <div class="g-box letter stiff" id="stiff" style="left:0;top:0">
+      <div class="head"><span class="g-label">Draft · first pass</span><span class="g-pin idle">Stiff</span></div>
+      <span class="g-text">Dear Nora,</span>
+      <span class="g-text">I am reaching out to explore potential synergies between our organizations regarding the optimization of dock scheduling at Plumbline Robotics.</span>
+      <span class="g-text">Best regards, Ada</span>
+    </div>
+
+    <div class="g-box letter" id="out" style="left:932px;top:0">
+      <div class="head"><span class="g-label" id="olabel">Rewrite 1</span><span class="g-pin read">Your voice</span></div>
+      <span class="g-text">Hi Nora,</span>
+      <span class="g-text" id="obody"></span>
+      <span class="g-text">Thanks, Ada</span>
+    </div>
+
+    <div id="checks"></div>
+    <span class="g-verdict verdict" id="verdict">Reverted to rewrite 1</span>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const BODY1 = 'Your dock slots at <b>Plumbline Robotics</b> run late on Fridays. Two other yards fixed it with a shared slot board. Worth a short look?';
+const BODY2 = 'Your dock slots <b class="gone">at Plumbline Robotics</b> run late on Fridays. Two yards fixed it with a slot board. Worth a look?';
+// Python's checks after every rewrite; the second rewrite drops a company name and fails "Names kept".
+const CHECKS = [
+  { name: "Word budget", ok1: "48 of 70", ok2: "44 of 70" },
+  { name: "Names kept", ok1: "Nora, Plumbline", ok2: "Plumbline missing", fail2: true },
+  { name: "Salutation", ok1: "Hi Nora,", ok2: "Hi Nora," },
+  { name: "Sign-off", ok1: "Thanks, Ada", ok2: "Thanks, Ada" },
+  { name: "Punctuation", ok1: "Plain ASCII", ok2: "Plain ASCII" },
+];
+const REWRITE1 = 2.0, CHECK1 = 4.0, REWRITE2 = 7.2, CHECK2 = 8.4, REVERT = 10.4;
+const cells = [];
+
+G.start({
+  cmd: "Naturalize the draft",
+  duration: 13,
+  steps: [
+    { at: 0, caption: "A first draft reads stiff" },
+    { at: REWRITE1, caption: "It is rewritten toward your voice" },
+    { at: CHECK1, caption: "Python checks every rewrite" },
+    { at: REWRITE2, caption: "A second rewrite drops a name" },
+    { at: REVERT, caption: "So Python reverts to the last good draft" },
+  ],
+  setup() {
+    CHECKS.forEach((c, i) => {
+      const box = G.el("div", "g-box check", $("checks"));
+      box.style.left = `${i * 364}px`;
+      box.style.top = "448px";
+      G.el("span", "g-label", box, c.name);
+      const val = G.el("span", "g-text", box, "");
+      const stat = G.el("span", "g-status idle", box, "");
+      cells.push({ c, box, val, stat });
+    });
+  },
+  render(t) {
+    const { seg, show, DUR } = G;
+    show($("stiff"), t, 0.4);
+    show($("out"), t, REWRITE1);
+
+    const second = t >= REWRITE2 && t < REVERT;
+    $("obody").innerHTML = second ? BODY2 : BODY1;
+    $("olabel").textContent = t >= REVERT ? "Kept · rewrite 1" : second ? "Rewrite 2" : "Rewrite 1";
+    $("out").classList.toggle("is-fail", t >= CHECK2 + 1.2 && t < REVERT);
+    $("out").classList.toggle("is-ok", t >= REVERT);
+    // Re-show the letter body on each swap so the change reads as a new pass.
+    $("obody").style.opacity = t < REVERT ? seg(t, second ? REWRITE2 : REWRITE1, DUR.dash * 2) : seg(t, REVERT, DUR.dash * 2);
+
+    cells.forEach((cell, i) => {
+      show(cell.box, t, CHECK1 - 0.4 + i * 0.1);
+      const pass2 = t >= CHECK2 && t < REVERT;
+      const at = (pass2 ? CHECK2 : CHECK1) + i * 0.3;
+      const done = t >= at;
+      const fail = pass2 && Boolean(cell.c.fail2);
+      cell.val.textContent = done ? (pass2 ? cell.c.ok2 : cell.c.ok1) : "";
+      cell.stat.className = "g-status " + (!done ? "idle" : fail ? "danger" : "ok");
+      cell.stat.textContent = !done ? "Checking" : fail ? "Fail" : "Pass";
+      cell.box.classList.toggle("is-fail", done && fail);
+      if (t >= REWRITE2 && t < CHECK2) { cell.val.textContent = ""; cell.stat.className = "g-status idle"; cell.stat.textContent = "Checking"; }
+    });
+
+    // The payoff stamp carries the one gold square of the view.
+    show($("verdict"), t, REVERT + 0.4);
+  },
+});
+</script>
+</body>
+</html>

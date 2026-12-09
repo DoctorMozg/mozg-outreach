@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>strategy-gate GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .run { inline-size: 1792px; block-size: 104px; display: flex; align-items: center; gap: 28px; }
+  .run .g-icon { inline-size: 44px; block-size: 44px; }
+  .run .phases { display: flex; gap: 32px; margin-inline-start: 24px; }
+  .run .phases .g-pin { color: var(--ink-dim); }
+  .run .phases .g-pin.done { color: var(--ink); }
+  .run .phases .g-pin.cur { color: var(--ink); text-decoration: underline 3px; text-underline-offset: 8px; }
+  .run .g-status { margin-inline-start: auto; }
+  .plan { inline-size: 900px; block-size: 592px; display: flex; flex-direction: column; gap: 20px; padding: 24px 32px; }
+  .plan .line { display: flex; gap: 20px; align-items: baseline; }
+  .plan .line .g-label { inline-size: 150px; flex: none; }
+  .plan .line .g-text { color: var(--ink); }
+  .plan .line.edit .g-text { background: var(--sunk); padding-inline: 8px; }
+  .caret { display: inline-block; inline-size: 4px; block-size: 36px; background: var(--ink); vertical-align: -6px; margin-inline-start: 4px; }
+  .plan .acts { margin-block-start: auto; display: flex; gap: 20px; align-items: center; }
+  .lead { inline-size: 832px; block-size: 96px; display: flex; align-items: center; gap: 28px; }
+  .lead .g-title { inline-size: 420px; }
+  .bar { position: relative; flex: 1; block-size: 16px; background: var(--sunk); }
+  .bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--ink); }
+  .fig { inline-size: 80px; text-align: end; font-family: var(--font-display); font-weight: 800; font-size: 44px; }
+  .wait { inline-size: 832px; block-size: 592px; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <div class="g-box run" id="run" style="left:0;top:0">
+      <i data-icon="radar"></i><span class="g-title">Run · Freight yards</span>
+      <div class="phases">
+        <span class="g-pin idle" id="p0">Search</span>
+        <span class="g-pin idle" id="p1">Strategy</span>
+        <span class="g-pin idle" id="p2">Score</span>
+      </div>
+      <span class="g-status idle" id="rstat">Running</span>
+    </div>
+
+    <div class="g-box plan" id="plan" style="left:0;top:152px">
+      <span class="g-label" id="plabel">Strategy · proposed</span>
+      <div class="line"><span class="g-label">Target</span><span class="g-text">Ops leads at freight yards</span></div>
+      <div class="line" id="eline"><span class="g-label">Region</span><span class="g-text"><span id="region"></span><i class="caret" id="caret"></i></span></div>
+      <div class="line"><span class="g-label">Signal</span><span class="g-text">Dock slots that run late</span></div>
+      <div class="line"><span class="g-label">Skip</span><span class="g-text">Brokers and resellers</span></div>
+      <div class="acts">
+        <span class="g-btn" id="approve"><i data-icon="check"></i>Approve</span>
+        <span class="g-btn outline">Edit</span>
+      </div>
+    </div>
+
+    <div class="g-box is-idle wait" id="wait" style="left:960px;top:152px"><span class="g-label">Leads wait for the gate</span></div>
+    <div id="leads"></div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const REGION_FROM = "Benelux, Nordics";
+const REGION_TO = "Benelux, Nordics, Baltics";
+// Placeholder companies, already sorted best first as the scored report shows them.
+const LEADS = [
+  { name: "Plumbline Robotics", score: 86 },
+  { name: "Quillfeather Labs", score: 71 },
+  { name: "Marrow & Finch", score: 64 },
+  { name: "Tidewater Freight", score: 42 },
+];
+const GATE = 2.4, EDIT = 4.4, APPROVE = 7.0, SCORE = 8.4, DONE = 11.0;
+const rows = [];
+
+G.start({
+  cmd: "Start the run",
+  duration: 12.6,
+  steps: [
+    { at: 0, caption: "The run searches for matching companies" },
+    { at: GATE, caption: "It stops at the strategy gate" },
+    { at: EDIT, caption: "You edit the strategy" },
+    { at: APPROVE, caption: "Approve, and the run goes on" },
+    { at: SCORE, caption: "Scored leads arrive, best first" },
+  ],
+  setup() {
+    LEADS.forEach((lead, i) => {
+      const box = G.el("div", "g-box lead", $("leads"));
+      box.style.left = "960px";
+      box.style.top = `${152 + i * 120}px`;
+      G.el("span", "g-title", box, lead.name);
+      const fill = G.el("i", "", G.el("span", "bar", box));
+      const fig = G.el("span", "fig", box, "");
+      rows.push({ lead, box, fill, fig });
+    });
+  },
+  render(t) {
+    const { seg, show, DUR, EASE } = G;
+    show($("run"), t, 0.4);
+    show($("plan"), t, GATE);
+
+    const phase = t < GATE ? 0 : t < APPROVE ? 1 : 2;
+    ["p0", "p1", "p2"].forEach((id, i) => {
+      const pin = $(id);
+      pin.className = "g-pin " + (i < phase || t >= DONE ? "ok done" : i === phase ? "ink cur" : "idle");
+    });
+
+    // The gate is the one gold moment: it holds the run until you approve.
+    const waiting = t >= GATE && t < APPROVE;
+    $("plan").classList.toggle("is-turn", waiting);
+    $("rstat").className = "g-status " + (waiting ? "live" : t >= DONE ? "ok" : "idle");
+    $("rstat").textContent = waiting ? "Awaiting gate" : t >= DONE ? "Done" : "Running";
+
+    // The edit appends the new region to the proposed one, typed in place.
+    const typing = t >= EDIT && t < APPROVE;
+    $("eline").classList.toggle("edit", typing);
+    const typed = Math.max(0, Math.floor((t - EDIT - 0.6) / 0.09));
+    $("region").textContent = REGION_TO.slice(0, REGION_FROM.length + typed);
+    $("caret").style.opacity = typing && Math.floor(t / 0.42) % 2 === 0 ? 1 : 0;
+    $("plabel").textContent = t >= APPROVE ? "Strategy · approved" : "Strategy · proposed";
+    $("approve").classList.toggle("is-pressed", t >= APPROVE - 0.3 && t < APPROVE + 0.3);
+
+    $("wait").style.opacity = t < GATE ? 0 : 1 - seg(t, SCORE - 0.4, DUR.dash * 2);
+    rows.forEach((r, i) => {
+      show(r.box, t, SCORE + i * 0.3);
+      const k = seg(t, SCORE + 0.4 + i * 0.3, DUR.phrase, EASE.track);
+      r.fill.style.inlineSize = `${r.lead.score * k}%`;
+      r.fig.textContent = k > 0 ? Math.round(r.lead.score * k) : "";
+      r.box.classList.toggle("is-ok", i === 0 && t >= DONE);
+    });
+  },
+});
+</script>
+</body>
+</html>
