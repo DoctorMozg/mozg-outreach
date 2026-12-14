@@ -8,7 +8,7 @@
   <a href="#quick-start"><img src="https://img.shields.io/badge/Linux-505C69?style=flat&amp;logo=linux" alt="platform: Linux" /></a>
   <a href="#data-sources"><img src="https://img.shields.io/badge/Leads%20%2B%20jobs-6445A3?style=flat" alt="search: leads + jobs" /></a>
   <a href="#sending-from-gmail"><img src="https://img.shields.io/badge/Drafts%20only-126B67?style=flat" alt="Drafts only" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-1D5EAA?style=flat" alt="License: GPL-3.0-or-later" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1D5EAA?style=flat" alt="License: MIT" /></a>
 </p>
 
 A local web service with a React UI for outreach. In `biz` mode it finds client companies. In `seeker` mode it finds job openings and freelance gigs for one person. Either way it scores what it finds, enriches the leads you pick and drafts letters in your own voice. The AI steps run on your locally installed Claude Code through the Claude Agent SDK, using your subscription login. Drafts only: it never sends anything.
@@ -169,4 +169,4 @@ Run the Python service in another terminal for the dev server. Agent prompts liv
 
 ## License and origin
 
-GPL-3.0-or-later, see `LICENSE`. The agent prompts were first written for the `mz-biz-outreach`, `mz-job-outreach` and `mz-creative` plugins in [claude-pipelines](https://github.com/DoctorMozg/claude-pipelines), and are relicensed here by the same author. Details are in `PROVENANCE.md`.
+MIT, see `LICENSE`. The agent prompts were first written for the `mz-biz-outreach`, `mz-job-outreach` and `mz-creative` plugins in [claude-pipelines](https://github.com/DoctorMozg/claude-pipelines), and are relicensed here by the same author. Details are in `PROVENANCE.md`.

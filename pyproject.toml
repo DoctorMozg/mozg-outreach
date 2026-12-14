@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "mozg-outreach"
 version = "0.1.0"
 description = "Local outreach service: brief-driven discovery, scoring, enrichment and naturalized drafts"
-license = "GPL-3.0-or-later"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
   "alembic>=1.20,<2",
