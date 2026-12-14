@@ -1,6 +1,6 @@
 # Provenance
 
-The agent prompts and reference material here come from [claude-pipelines](https://github.com/DoctorMozg/claude-pipelines), commit `695e580` (plugins v0.57.0, 2026-11-08). They were released there under the MIT License, Copyright (c) 2026 Stanislav Gonorovskii. They are relicensed here under this repository's GPL-3.0 by the same author.
+The agent prompts and reference material here come from [claude-pipelines](https://github.com/DoctorMozg/claude-pipelines), commit `695e580` (plugins v0.57.0, 2026-11-08). They were released there under the MIT License, Copyright (c) 2026 Stanislav Gonorovskii. This repository is released under the MIT License by the same author.
 
 | Here                                                  | Upstream                                                                |
 | ----------------------------------------------------- | ----------------------------------------------------------------------- |
