@@ -64,7 +64,7 @@ class FlowContext[TState: RunState]:
 
 
 # A phase returns None to go on, a phase name to jump to, or a gate to pause at.
-type PhaseResult = None | str | GateRequest
+type PhaseResult = str | GateRequest | None
 type PhaseFn[TState: RunState] = Callable[[FlowContext[TState]], Awaitable[PhaseResult]]
 
 

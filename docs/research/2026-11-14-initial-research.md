@@ -118,7 +118,7 @@ Normalized item (all adapters emit this, JSONL into the run workspace):
 ```python
 class SourceItem(BaseModel):
     source: str
-    source_item_id: str        # dedup key = (source, source_item_id)
+    source_item_id: str  # dedup key = (source, source_item_id)
     url: str | None
     kind: Literal["job", "gig", "company", "signal"]
     title: str | None
@@ -130,7 +130,7 @@ class SourceItem(BaseModel):
     org_name: str | None
     location: str | None
     tags: list[str] = []
-    license_note: str | None   # e.g. "Remotive: attribution, 24h delay, no lead collection"
+    license_note: str | None  # e.g. "Remotive: attribution, 24h delay, no lead collection"
     content_hash: str
 ```
 
